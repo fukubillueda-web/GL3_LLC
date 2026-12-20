@@ -1,0 +1,1155 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scale=0.91]{tgheros}
+\usepackage{amsmath,amssymb,graphicx,xcolor,microtype}
+\usepackage[left=21mm,right=21mm,top=24mm,bottom=22mm,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{172E4B}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{slate}{HTML}{42556A}
+\definecolor{pale}{HTML}{ECF4F4}
+\definecolor{rule}{HTML}{B0C7CE}
+\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+ pdftitle={Classical inputs to the local correspondence for GL(3)},pdfauthor={GL3 LLC Lean project},
+ pdfsubject={A guide to the local results, their sources and their use in Lean}}
+\urlstyle{same}
+\newcommand{\GL}{\mathrm{GL}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Sw}{Sw}
+\newcommand{\lean}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\color{sea}\fontsize{9}{11}\selectfont\textls[85]{#1}}}
+\newcommand{\topic}[1]{\par\addvspace{12pt}{\sffamily\bfseries\color{navy}\fontsize{13}{15}\selectfont #1\par}\nobreak\vspace{1.5pt}\nobreak}
+\newcommand{\source}[1]{\par\nobreak\vspace{2pt}{\color{slate}\fontsize{10.1}{12.8}\selectfont\textcolor{sea}{\sffamily\bfseries Sources}\enspace #1\par}}
+\newcommand{\linebar}{{\color{rule}\hrule height .55pt}}
+\newcommand{\pagename}[1]{{\sffamily\bfseries\color{navy}\fontsize{21}{24}\selectfont #1\par}}
+\newcommand{\jumpto}[2]{\hyperlink{topic#1}{#2}}
+\newcommand{\partnamehere}{Guide}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{navy}LOCAL LANGLANDS\hspace{.7em}\textcolor{sea}{/}\hspace{.7em}GL(3)}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}\partnamehere}
+\fancyfoot[L]{\sffamily\footnotesize\hyperlink{contents}{Contents}\quad\textcolor{rule}{/}\quad\hyperlink{sources}{References}}
+\fancyfoot[R]{\sffamily\bfseries\color{navy}\thepage}
+\renewcommand{\headrule}{\linebar}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\entryhead}{\par\addvspace{14pt}\linebar\vspace{4pt}
+{\sffamily\bfseries\color{sea}\fontsize{9}{10}\selectfont
+\hbox to\linewidth{\hbox to23pt{ID\hfil}\hbox to23pt{Use\hfil}\hbox to34pt{Paper\hfil}Declaration after \texttt{GL3LLC.}\hfil File in \texttt{GL3LLC/} and line}}\vspace{4pt}\linebar\vspace{2pt}}
+\newsavebox{\locbox}
+\newcommand{\entry}[5]{\noindent\hbox to\linewidth{%
+\color{slate}\sffamily\fontsize{9}{10}\selectfont
+\hbox to23pt{\bfseries #1\hfil}\hbox to23pt{\color{sea}\bfseries #2\hfil}\hbox to34pt{#3\hfil}%
+\ttfamily\fontsize{8.95}{10}\selectfont
+\sbox{\locbox}{\color{navy}\detokenize{#4}\quad\color{slate}\detokenize{#5}}%
+\ifdim\wd\locbox>\dimexpr\linewidth-80pt\relax
+\ifdim\wd\locbox>\dimexpr\linewidth-15pt\relax
+\vtop{\baselineskip=13pt\hsize=\dimexpr\linewidth-80pt\relax
+\hbox to\hsize{\color{navy}\detokenize{#4}\hfil}
+\hbox to\hsize{\hfil\color{slate}\detokenize{#5}}\vskip 5pt}\hfil%
+\else\resizebox{\dimexpr\linewidth-80pt\relax}{!}{\usebox{\locbox}}\hfil\fi%
+\else\color{navy}\detokenize{#4}\hfil\color{slate}\detokenize{#5}\fi}\par}
+\newcommand{\group}[1]{\par\addvspace{8pt}\kicker{#1}\par\nobreak\vspace{3pt}\linebar\vspace{4pt}}
+\newcommand{\tocrow}[4]{\noindent\hbox to\linewidth{\makebox[26pt][l]{\sffamily\bfseries\color{sea}#1}\hyperlink{topic#1}{\textcolor{navy}{#2}}\hfil{\sffamily\small\color{slate}\makebox[85pt][l]{#3}}\makebox[18pt][r]{\hyperlink{topic#1}{\bfseries #4}}}\par}
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[0]{How to use this guide}{start}
+\kicker{LOCAL LANGLANDS\hspace{1em}/\hspace{1em}GL(3) \hfill LEAN REFERENCE GUIDE}
+\vspace{10pt}\linebar
+\vspace{11pt}
+{\sffamily\bfseries\color{navy}\fontsize{32}{36}\selectfont Classical inputs to the\\local correspondence for $\mathrm{GL}_3$\par}
+\vspace{4pt}
+{\large\color{slate}A companion to Fukuhiro Ueda's \emph{Local constructions for the\\local Langlands correspondence for $\mathrm{GL}_3$}\par}
+\vspace{6pt}
+\topic{Start with a mathematical question}
+Which result permits a change of coefficients in the local Fourier transform? Turn to \jumpto{19}{topic 19}. Which pairing produces the constant matrix coefficient used to detect a pole? See \jumpto{27}{topic 27}. Each topic states the part of the result that is used, gives the source and then identifies the corresponding Lean declarations.
+\topic{How to look up an entry}
+Entry 057 on \jumpto{19}{page 21} points to Proposition~11.5. Open the file below in the project and go to line 94, or search for the last part of the declaration name.
+\par\vspace{5pt}
+\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}
+\lean{GL3LLC/FourierFirstFamily.lean}\hfill\kicker{LINE 94}\\[4pt]
+\lean{GL3LLC.Fourier.Geometry.Classical.restrict_zero}
+\end{minipage}}\endgroup
+\par\vspace{6pt}
+In a Lean file importing \lean{GL3LLC.LocalVerification}, use \texttt{\#print} followed by the full name to read the assumptions and conclusion. The \emph{Paper} column gives one result whose proof depends on the entry, possibly through other lemmas. \emph{Main} denotes the introductory theorem. An ID is a lookup number in this guide.
+\topic{What the register checks}
+The register covers 101 manuscript entries and 707 distinct declarations. Its 258 external inputs include choices of objects, normalizations and several formulations of a single theorem. The following marks distinguish their uses.
+\par\smallskip
+\textcolor{sea}{\sffamily\bfseries C}\quad 192 occur in the dependencies of the full correspondence, Theorem~18.4.\\[3pt]
+\textcolor{sea}{\sffamily\bfseries S}\quad 66 occur only in other proofs or statements covered by the register.
+\par\smallskip
+These totals exclude Lean's three foundational axioms. The register checks dependencies. Identifying a formal assumption with its cited mathematical result requires reading the hypotheses and conventions in the indicated file.
+\topic{Checking the full correspondence}
+In the same Lean file the following command lists the dependencies, including the three foundational axioms.\par
+{\small\ttfamily\#print axioms GL3LLC.PureLocal.Full.full\_GL3\_correspondence\par}
+\smallskip
+{\small\color{slate}The locations refer to the 106-page \lean{GL3_local.tex} with source checksum beginning \lean{7c305f0bd1b9426d}. The complete SHA-256 is recorded at the start of the register.}\par
+\vfill
+\linebar\vspace{6pt}
+{\color{slate}\sffamily\footnotesize\lean{GL3LLC/LocalVerification.lean}\hfill\hyperlink{contents}{Contents}\quad\hyperlink{sources}{References}\par}
+\clearpage
+\hypertarget{contents}{}\pdfbookmark[0]{Contents}{contentspage}
+\pagename{Contents}
+\smallskip
+{\color{slate}Select a topic to go to its statement and Lean locations. The middle column gives the relevant sections of the manuscript.}\par
+\begingroup\setlength{\parskip}{0pt}\fontsize{11}{16.5}\selectfont
+\group{WEIL GROUPS AND LOCAL CONSTANTS}
+\tocrow{01}{Local reciprocity and change of field}{2, 3, 11}{3}
+\tocrow{02}{Inertia, upper numbering and depth of a break}{2, 3, 5}{4}
+\tocrow{03}{Artin constants and the central value}{2, 10, 18}{5}
+\tocrow{04}{Induction constants and the quadratic sign}{2, 8, 10, 12}{6}
+\tocrow{05}{Variation under twisting}{2, 4, 11, 12, 15}{7}
+\tocrow{06}{The refined class and the quadratic sum}{2, 11, 15}{8}
+\group{TYPES AND LOCAL FACTORS}
+\tocrow{07}{Tame pairs and the two parametrizations}{4, 7, 9, 16}{9}
+\tocrow{08}{Simple characters and their extensions}{4--6, 17}{10}
+\tocrow{09}{Classification and the conductor}{5, 16, 17}{11}
+\tocrow{10}{Changing the parameter of a simple character}{5, 8, 13--15}{12}
+\tocrow{11}{The matrix functional equation and local converse}{2, 4, 6, 7, 17}{13}
+\tocrow{12}{Unramified cubic types over finite rings}{4, 7}{14}
+\group{FOURIER TRANSFORMATION AND RAMIFICATION}
+\tocrow{13}{Witt vectors and the signed Kummer cover}{9--11}{15}
+\tocrow{14}{Local Fourier transformation and its inverse}{9, 10, 16, 17}{16}
+\tocrow{15}{Polynomial phases and the Euler product}{10}{17}
+\tocrow{16}{Stationary phase and residue extensions}{10}{18}
+\tocrow{17}{Finite monodromy and the affine line}{10, 11}{19}
+\tocrow{18}{Inertia along a boundary divisor}{11}{20}
+\tocrow{19}{The two Fourier determinant families}{11}{21}
+\tocrow{20}{Finite coefficients and compact supports}{11}{22}
+\tocrow{21}{Cohomology of an affine component}{12}{23}
+\tocrow{22}{Nearby cycles and the Legendre formula}{11, 12}{24}
+\group{THE CORRESPONDENCE AND CLOSE FIELDS}
+\tocrow{23}{The Galois count and the rank-two input}{16--18}{25}
+\tocrow{24}{Weil--Deligne blocks and Langlands quotients}{18}{26}
+\tocrow{25}{Standard factors under induction}{6, 18}{27}
+\tocrow{26}{Segments in ranks two and three}{18}{28}
+\tocrow{27}{The Jacquet pairing and the pole test}{18}{29}
+\tocrow{28}{Truncated rings and the close-fields comparison}{13, 16, A}{30}
+\endgroup
+\vfill
+\linebar
+\smallskip
+{\sffamily\bfseries\hyperlink{sources}{References}\hfill\hyperlink{sources}{\pageref*{startbib}}}
+
+\clearpage
+\renewcommand{\partnamehere}{Weil groups and local constants}
+\hypertarget{topic01}{}\pdfbookmark[1]{01 Local reciprocity and change of field}{p01}
+\kicker{TOPIC 01\hfill PAPER\quad 2, 3, 11}\par\vspace{4pt}
+\pagename{Local reciprocity and change of field}
+\typeout{TOPIC-01 PAGE \thepage}
+
+\topic{Which way does reciprocity go?}
+The map used in the code goes from $W_F$ to $F^\times$. It induces the inverse of the reciprocity isomorphism for which a uniformizer corresponds to geometric Frobenius. A character of $F^\times$ therefore acts on $W_F$ by composition. Passing to a finite Galois extension $L/F$ instead gives a map $F^\times\to\Gal(L/F)^{\rm ab}$. The direction of the arrow therefore depends on which reciprocity map is being used.
+\[
+ \mathrm{recMap}_F(g)=N_{E/F}\bigl(\mathrm{recMap}_E(g)\bigr)\quad(g\in W_E),
+ \qquad
+ \mathrm{recMap}_E(\mathrm{Ver}\,h)=\mathrm{recMap}_F(h)\quad(h\in W_F).
+\]
+In the second identity the right side is included in $E^\times$. The first identity explains why restriction of a Weil character amounts to pullback by the norm.
+\source{Tate \cite{Tate}, \S\S1.1, 1.4.1--1.4.5, pp.~6--7. For conjugation and passage to finite extensions see Tate \cite{Tate}, (1.4.2)--(1.4.5), and Langlands \cite{Langlands}, \S5, p.~17.}
+\topic{Finite coefficients}
+Over $K((v))$ the same correspondence is applied to a finite abelian group of coefficients. Factoring the character through the abelianization provides the character used to evaluate a frame torsor on a Laurent unit. This is the finite-coefficient meaning of entry 195.
+\source{Tate \cite{Tate}, \S1.4.1. The coefficient version follows by the universal property of abelianization.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{135}{C}{2.1}{LocalWeil.recMap}{ClassicalWeilReciprocity.lean:43}
+\entry{139}{C}{2.1}{LocalWeil.reciprocity}{ClassicalWeilReciprocity.lean:51}
+\entry{128}{C}{2.1}{LocalWeil.finite_reciprocity}{ClassicalWeilReciprocity.lean:81}
+\entry{003}{C}{2.1}{ClassicalArtinLocalConstants.langlandsFiniteReciprocity}{ClassicalArtinLocalConstants.lean:40}
+\entry{002}{C}{2.1}{ClassicalArtinLocalConstants.continuous_reciprocity_pullback}{ClassicalArtinLocalConstants.lean:47}
+\entry{010}{C}{2.8}{ClassicalFiniteReciprocity.reciprocityCharacter_conjugation}{ClassicalFiniteReciprocity.lean:35}
+\entry{136}{C}{2.9}{LocalWeil.recMap_conjugation}{CyclicWeilQuotient.lean:32}
+\entry{137}{C}{2.3}{LocalWeil.recMap_inclusion}{ClassicalWeilReciprocity.lean:143}
+\entry{138}{C}{2.1}{LocalWeil.recMap_transfer}{ClassicalWeilReciprocity.lean:148}
+\entry{130}{C}{2.1}{LocalWeil.inclusion_exists}{ClassicalWeilReciprocity.lean:105}
+\entry{134}{C}{2.1}{LocalWeil.projection_surjective}{ClassicalWeilReciprocity.lean:75}
+\entry{195}{S}{11.2}{Fourier.RelativeSection.ClassicalInput.finite_reciprocity}{LocalRelativeSections.lean:212}
+\endgroup
+\typeout{ENDTOPIC-01 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Weil groups and local constants}
+\hypertarget{topic02}{}\pdfbookmark[1]{02 Inertia, upper numbering and depth of a break}{p02}
+\kicker{TOPIC 02\hfill PAPER\quad 2, 3, 5}\par\vspace{4pt}
+\pagename{Inertia, upper numbering and depth of a break}
+\typeout{TOPIC-02 PAGE \thepage}
+
+\topic{Finite quotients of the Weil group}
+Write $I_F$ for inertia and $P_F$ for wild inertia. The quotient $W_F/I_F$ is generated by a Frobenius lift. Over the maximal unramified extension the tame quotient is procyclic away from the residue characteristic $p$. A finite normal quotient is realized in a finite Galois extension. Under the resulting projection wild inertia maps onto the wild subgroup. These facts permit the passage between a finite permutation action and the absolute ramification filtration.
+\source{Tate \cite{Tate}, \S1.4, especially (1.4.1) and (1.4.5). Bushnell--Henniart \cite{BH06}, \S\S28.4--5, pp.~182--183. Serre \cite{Ser79}, Ch.~IV, \S\S1--3, especially the quotient theorem in \S3. See also the Stacks Project \cite{Stacks}, Lemma 58.13.5.}
+\topic{What the single-break input says}
+For a smooth irreducible complex Weil representation $V$, the spaces fixed by upper ramification groups are $W_F$-stable. They change at a single break $b$, with $b=0$ in the tame case. In the conventions of the project,
+\[
+ a(V)=\dim V-\dim V^{I_F}+\Sw(V),\qquad
+ \Sw(V)=b\,\dim V .
+\]
+The second formula is for irreducible $V$. Entry 143 gives the inequality $a(V)\geq\dim V-\dim V^{I_F}$ for general $V$. This distinction matters when a virtual difference is used in a twisting argument.
+\source{Serre \cite{Ser79}, Ch.~VI, \S2. Deligne--Henniart \cite{DH81}, \S\S0.3--0.6, pp.~91--92, particularly \S0.5 for the conductor.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{129}{C}{2.3}{LocalWeil.frobenius_degree}{ClassicalWeilInertia.lean:35}
+\entry{140}{C}{2.3}{LocalWeil.tame_quotient}{ClassicalWeilInertia.lean:56}
+\entry{133}{C}{2.9}{LocalWeil.open_normal_field}{WeilOpenNormal.lean:28}
+\entry{142}{C}{2.3}{LocalWeil.wild_projection}{WeilPermutationBound.lean:28}
+\entry{122}{C}{2.1}{LocalWeil.artinConductor}{ClassicalWeilFactors.lean:41}
+\entry{143}{C}{2.1}{ManuscriptLocalAudit.DH81.artin_lower}{ManuscriptLocalAudit.lean:483}
+\entry{131}{C}{2.4}{LocalWeil.last_jump}{WeilUpperBreak.lean:94}
+\endgroup
+\typeout{ENDTOPIC-02 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Weil groups and local constants}
+\hypertarget{topic03}{}\pdfbookmark[1]{03 Artin constants and the central value}{p03}
+\kicker{TOPIC 03\hfill PAPER\quad 2, 10, 18}\par\vspace{4pt}
+\pagename{Artin constants and the central value}
+\typeout{TOPIC-03 PAGE \thepage}
+
+\topic{Normalization and the three defining rules}
+Put $\Delta(V,\psi)=\varepsilon(1/2,V,\psi)$. On finite-image representations the constant is invariant under isomorphism, agrees with the one-dimensional Gauss sum, is multiplicative on sums and respects induction of virtual representations of dimension zero. Entry 125 identifies this finite normalization with the Weil normalization. Entry 070 gives multiplicativity on short exact sequences at $s=0$.
+\source{Langlands \cite{Langlands}, pp.~vi--vii, Thm.~A(i)--(iii) and \S\S1--2. Deligne \cite{Del73}, Thm.~4.1(1)--(3), p.~535. Tate \cite{Tate}, \S\S3.4--3.6, especially (3.6.5).}
+The local existence argument uses the two main lemmas in \cite{UedaFML,UedaSML}, Thm.~1.1 of each. They are companion works by the author. The characterization in \cite{Del73} fixes the normalization here.
+\topic{Scaling and duality}
+For $\psi_c(x)=\psi(cx)$ the central value acquires $\det V(c)$, with the determinant read through reciprocity. For a line twist by $|\cdot|^z$ the variable is shifted by $z$. The duality identity in the register takes the form
+\[
+ \Delta(V,\psi_{-1})\,\Delta(V^\vee,\psi)=1 .
+\]
+This accounts for the minus sign which otherwise occurs as $\det V(-1)$. The records for direct sums of lines keep the individual shifts.
+\source{Tate \cite{Tate}, (3.4.4), (3.4.7), \S3.6. Henniart \cite{Hen83}, \S\S2.4--5. \v{C}esnavi\v{c}ius \cite{Ces16}, (3.4.1), Cor.~5.11. For the semisimple formula see \cite{BH06}, \S29.4, Prop.~(2)--(3).}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{004}{C}{2.1}{ClassicalArtinLocalConstants.rootNumber}{ClassicalArtinLocalConstants.lean:74}
+\entry{007}{C}{2.1}{ClassicalArtinLocalConstants.rootNumber_iso}{ClassicalArtinLocalConstants.lean:81}
+\entry{008}{C}{2.1}{ClassicalArtinLocalConstants.rootNumber_line}{ClassicalArtinLocalConstants.lean:93}
+\entry{009}{C}{2.8}{ClassicalArtinLocalConstants.rootNumber_sum}{ClassicalArtinLocalConstants.lean:86}
+\entry{006}{C}{2.8}{ClassicalArtinLocalConstants.rootNumber_induction_equal_dim}{ClassicalArtinLocalConstants.lean:104}
+\entry{005}{C}{2.11}{ClassicalArtinLocalConstants.rootNumber_dual}{OddClosureConstant.lean:35}
+\entry{123}{C}{2.1}{LocalWeil.central}{ClassicalWeilFactors.lean:46}
+\entry{124}{C}{2.1}{LocalWeil.central_additive_scale}{WeilCentralScale.lean:23}
+\entry{125}{C}{2.1}{LocalWeil.central_finite}{ClassicalWeilFactors.lean:87}
+\entry{126}{C}{2.3}{LocalWeil.central_unramified}{ClassicalWeilInertia.lean:66}
+\entry{127}{C}{2.1}{LocalWeil.epsilon_iso}{ClassicalWeilFactors.lean:81}
+\entry{108}{C}{2.3}{Full.artin_lines}{ArtinBlocks.lean:41}
+\entry{109}{C}{2.1}{Full.artin_sum}{ArtinBlocks.lean:34}
+\entry{070}{C}{10.1}{Fourier.Invariants.epsilon_exact}{FourierExactInvariants.lean:31}
+\entry{146}{S}{2.1}{ManuscriptLocalAudit.inverse_formula}{ManuscriptLocalAudit.lean:633}
+\endgroup
+\typeout{ENDTOPIC-03 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Weil groups and local constants}
+\hypertarget{topic04}{}\pdfbookmark[1]{04 Induction constants and the quadratic sign}{p04}
+\kicker{TOPIC 04\hfill PAPER\quad 2, 8, 10, 12}\par\vspace{4pt}
+\pagename{Induction constants and the quadratic sign}
+\typeout{TOPIC-04 PAGE \thepage}
+
+\topic{Where the induction constant cancels}
+Let $\psi_E=\psi_F\circ\Tr_{E/F}$. The ratio
+\[
+ \frac{\varepsilon_F(s,\Ind_{W_E}^{W_F}\xi,\psi_F)}
+ {\varepsilon_E(s,\xi,\psi_E)}
+\]
+is independent of the line $\xi$. Apply dimension-zero induction to $\xi-1$. In the converse reduction, a virtual character of degree zero is written as a sum of inductions of differences of lines. The latter assertion is the Brauer input in entry 099.
+\source{Langlands \cite{Langlands}, Thm.~A(iii), Thm.~2.1 and Lem.~2.2, pp.~7--9. Deligne \cite{Del73}, Prop.~1.5 and Variantes 1.10(i), pp.~510, 513, and Thm.~4.1(3).}
+\topic{Three letters}
+Induction of the trivial character of a point stabilizer is the permutation module. In the $S_3$ case its two-dimensional summand is induced from either nontrivial character of $A_3$. Conjugation by an odd permutation interchanges them. Entries 013, 014 and 021 are finite-group consequences in a chosen realization.
+\source{Serre \cite{SerLin}, \S\S3.2, 7.1--7.4. Apply induction from the index-two normal subgroup and Mackey's criterion.}
+\topic{Discriminant and trace zero}
+The sign of the action on embeddings is the quadratic character of the discriminant. For a quadratic $T/F$ and a character $\eta$ trivial on $F^\times$, the Fr\"ohlich--Queyrut value for the trace character is $\eta(z)$ when $z\ne0$ and $\Tr_{T/F}z=0$.
+\source{Serre \cite{SerWitt}, \S1.4, p.~653. For the norm character use local reciprocity, \cite{Ser79}, Ch.~XIII, \S1. For the precise root-number formulation use Prasad \cite{Pra94}, Thm.~2.2, pp.~21--22.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{132}{C}{2.9}{LocalWeil.line_induction}{ClassicalWeilFactors.lean:96}
+\entry{141}{C}{2.1}{LocalWeil.vector_induction}{DeligneHenniartWeil.lean:91}
+\entry{099}{C}{10.8}{Fourier.Stationary.brauer_zero}{FourierStationaryBridge.lean:30}
+\entry{013}{C}{2.8}{ClassicalInductionTransport.indRep_reindex}{ClassicalInductionTransport.lean:22}
+\entry{014}{C}{2.1}{ClassicalInductionTransport.ind_trivial_of_stabilizer}{CubicInductionRatio.lean:22}
+\entry{021}{C}{2.8}{ClassicalThreePointRepresentations.three_point_representation_decomposition}{ClassicalThreePointRepresentations.lean:38}
+\entry{020}{C}{8.1}{ClassicalQuadraticNormCharacter.exists_quadraticNormCharacter}{ClassicalQuadraticNormCharacter.lean:46}
+\entry{011}{C}{8.1}{ClassicalFiniteReciprocity.reciprocity_sign_eq_quadraticNormCharacter}{ClassicalFiniteReciprocity.lean:54}
+\entry{012}{C}{2.8}{ClassicalFroehlichQueyrut.deltaFinite_eq_character_trace_zero}{ClassicalFroehlichQueyrut.lean:35}
+\endgroup
+\typeout{ENDTOPIC-04 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Weil groups and local constants}
+\hypertarget{topic05}{}\pdfbookmark[1]{05 Variation under twisting}{p05}
+\kicker{TOPIC 05\hfill PAPER\quad 2, 4, 11, 12, 15}\par\vspace{4pt}
+\pagename{Variation under twisting}
+\typeout{TOPIC-05 PAGE \thepage}
+
+\topic{The large-break identity}
+Write $d=a(\nu)-1>0$. If $\nu$ is linearized by $a\in F^\times$ on the prescribed deep units, and the last break of $V$ is strictly below $d/2$, the formula in the line case is
+\[
+ \varepsilon(s,V\otimes\nu,\psi)
+  =\det V(a)^{-1}\,\varepsilon(s,\nu,\psi)^{\dim V}.
+\]
+Here $\det V(a)$ means evaluation on a lift under reciprocity. In residue characteristic three one uses $1+x+x^2/2$ in the range in which the quadratic term survives. Entries 029, 030, 032, 144 and 246 record this mechanism for the different inputs, including the permutation representation of an extension.
+\source{Deligne--Henniart \cite{DH81}, \S\S0.2 and 0.4--0.7, Thm.~4.6 and Lem.~4.7, pp.~110--111. The general virtual-dimension-zero statement is applied to $V-(\dim V)1$.}
+\topic{The weaker conclusion in the intermediate range}
+The hypothesis in 028 is $\Sw(V)<d\dim V$. There the quotient of the two sides is only asserted to be killed by a power of $p$. Replacing this conclusion by equality would erase an essential step of the argument. For a tame permutation factor the determinant correction in 031 is evaluated on a suitable Weil element. Entry 145 keeps one element for the allowed small-break twists of a fixed wild input.
+\source{\cite{DH81}, Thm.~4.2(i) and Lem.~4.3, pp.~108--109, Thm.~4.6 and \S4.8. Compare the refinement on the next page.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{145}{S}{2.2}{ManuscriptLocalAudit.DH81.variation}{ManuscriptLocalAudit.lean:492}
+\entry{144}{S}{2.2}{ManuscriptLocalAudit.DH81.line}{ManuscriptLocalAudit.lean:785}
+\entry{029}{S}{11.6}{DeligneHenniart.irreducible_line}{DeligneHenniartLarge.lean:31}
+\entry{030}{C}{12.7}{DeligneHenniart.permutation_line}{DeligneHenniartWeil.lean:57}
+\entry{032}{S}{15.1}{DeligneHenniart.variation_line}{DeligneHenniartLine.lean:30}
+\entry{246}{C}{4.2}{LocalRam.ClassicalInput.variation}{LocalRamWeil.lean:45}
+\entry{031}{C}{2.9}{DeligneHenniart.tame_tensor}{DeligneHenniartWeil.lean:70}
+\entry{028}{S}{15.1}{DeligneHenniart.congruence_irreducible}{DeligneHenniartWeil.lean:39}
+\endgroup
+\typeout{ENDTOPIC-05 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Weil groups and local constants}
+\hypertarget{topic06}{}\pdfbookmark[1]{06 The refined class and the quadratic sum}{p06}
+\kicker{TOPIC 06\hfill PAPER\quad 2, 11, 15}\par\vspace{4pt}
+\pagename{The refined class and the quadratic sum}
+\typeout{TOPIC-06 PAGE \thepage}
+
+\topic{An inverse class for wild dimension three}
+Assume that the residue characteristic is three, $V$ has dimension three, its restriction to wild inertia is irreducible, and $\psi$ has conductor ideal $\mathfrak p_F$. The variation law for tame twists singles out a class
+\[
+        a \pmod{1+\mathfrak p_F}\ \in\ F^\times/(1+\mathfrak p_F).
+\]
+The code calls it \lean{InverseClass}. The convention is fixed by the inverse determinant in the twisting formula. Its representative can be carried to the extension in the prime-to-three restriction statement.
+\source{Bushnell--Henniart \cite{BH99}, \S1.4, p.~16, \S\S2.1--2.2, pp.~21--22, Lem.~2.5(i)--(iii), p.~27. This is the formulation used for the results of Deligne--Henniart \cite{DH81} and Henniart \cite{Hen84}.}
+\topic{The precision of the congruence}
+If $v_F(a)=-S$, the parity of $S$ controls the quadratic sum $G$ in 119. For a lift $t$ of $a$, the hypothesis gives a choice of $w$ satisfying
+\[
+ w^3=\det V(t)^{-1},\qquad
+ \left(\frac{\Delta(V,\psi)}{wG^3}\right)^{3^j}=1
+ \quad\text{for some }j\geq0 .
+\]
+Neither a distinguished cube root nor an equality of the two central values is being imported.
+\topic{Changing the constant field}
+With the minus sign included in the definition of the Gauss sum, norm pullback of a nontrivial multiplicative character and trace pullback of a nontrivial additive character raise this signed sum to the extension degree.
+\source{The Davenport--Hasse lifting formula, Lidl--Niederreiter \cite{LN}, Thm.~5.14. The sign belongs to the sum in entry 104.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{120}{C}{2.9}{LocalWeil.ClassicalRefinement.exists_class}{ClassicalRefinement.lean:42}
+\entry{119}{C}{2.9}{LocalWeil.ClassicalRefinement.congruence}{ClassicalRefinement.lean:63}
+\entry{121}{C}{15.9}{LocalWeil.ClassicalRefinement.restrict_class}{ClassicalRefinement.lean:50}
+\entry{104}{C}{12.4}{Fourier.hasseDavenportLift}{FourierGaussLift.lean:25}
+\endgroup
+\typeout{ENDTOPIC-06 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Types and local factors}
+\hypertarget{topic07}{}\pdfbookmark[1]{07 Tame pairs and the two parametrizations}{p07}
+\kicker{TOPIC 07\hfill PAPER\quad 4, 7, 9, 16}\par\vspace{4pt}
+\pagename{Tame pairs and the two parametrizations}
+\typeout{TOPIC-07 PAGE \thepage}
+
+\topic{The Galois construction}
+For an admissible tame pair $(E/F,\xi)$ the parameter is $\Ind_{W_E}^{W_F}\xi$. The inputs concern irreducibility, the equivalence relation on pairs and exhaustion in the essentially tame range. In particular a change of field model must carry the character as well. The versions in 101--103 are used again for the tame source of the local Fourier transform.
+\source{Bushnell--Henniart \cite{BH05I}, Introduction \S\S2--3, pp.~685--686, Appendix A.2, Prop., pp.~707--708, and A.3, Thm.~(A.3.1), pp.~708--709.}
+\topic{The representation constructed from the pair}
+The map called \lean{naive} uses the local type associated with a pair. Entry 153 specifies its scalar character. In 258 a determinant twist by $\nu$ changes the field character to $\xi(\nu\circ N_{E/F})$. The comparison with the desired matching relation is a separate calculation. In particular, the register excludes the older correspondence and epsilon-comparison axioms.
+\source{\cite{BH05I}, \S\S2.2--2.4, especially Prop.~2.4(2)--(3). For the local construction and tame lifting use \cite{BH96}, \S\S7 and 9, and \cite{BK93}, Chs.~5--6.}
+\topic{The ramified cubic specialization}
+Entry 245 fixes the local type in the regular basis $\varpi_E^2,\varpi_E,1$ for a minimal ramified cubic character. Its normalization matters when evaluating on $E^\times$. The scalar subgroup, the Heisenberg index and the determinant computation are separated out in the formal argument.
+\source{\cite{BH96}, (7.1), (7.8), \cite{BK93}, \S\S5.1--5.2, and \cite{BH05I}, \S2.3. For the unramified realization see the finite-ring calculation below.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{101}{C}{9.3}{Fourier.bh_induction}{FourierTameInduction.lean:40}
+\entry{102}{C}{16.2}{Fourier.bh_iso}{TameInductionClasses.lean:43}
+\entry{103}{C}{16.2}{Fourier.bh_surjective}{TameInductionClasses.lean:28}
+\entry{150}{C}{4.1}{RankThree.BH.induction_irreducible}{ClassicalEssentiallyTame.lean:66}
+\entry{151}{C}{4.1}{RankThree.BH.induction_parametrization}{ClassicalEssentiallyTame.lean:85}
+\entry{152}{C}{4.1}{RankThree.BH.naive}{ClassicalEssentiallyTame.lean:92}
+\entry{153}{C}{4.1}{RankThree.BH.naive_scalar}{ClassicalEssentiallyTame.lean:96}
+\entry{258}{C}{4.2}{RankThree.LocalPair.naive_twist}{LocalPair.lean:24}
+\entry{245}{C}{4.2}{LocalRam.ClassicalInput.local_type}{LocalRamComparison.lean:43}
+\endgroup
+\typeout{ENDTOPIC-07 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Types and local factors}
+\hypertarget{topic08}{}\pdfbookmark[1]{08 Simple characters and their extensions}{p08}
+\kicker{TOPIC 08\hfill PAPER\quad 4--6, 17}\par\vspace{4pt}
+\pagename{Simple characters and their extensions}
+\typeout{TOPIC-08 PAGE \thepage}
+
+\topic{From a stratum to a finite group}
+Let $E=F[\beta]$, $B=\mathrm{Cent}_{M_3(F)}(E)$ and $\mathfrak b=B\cap\mathfrak a$. For a maximal simple character $\theta$ of $H^1$, write $\boldsymbol J$ for its normalizer. The recursive stratum data and reduction map in 217 and 216 fix the classical objects. The structural input is
+\[
+ \boldsymbol J=E^\times\mathfrak b^\times J^1,\qquad
+ J^0/J^1\simeq\mathfrak b^\times/U_{\mathfrak b}^1
+       \simeq \GL_{3/[E:F]}(k_E).
+\]
+The Heisenberg representation over $\theta$ has squared dimension $[J^1:H^1]$. An extension $\kappa$ can be chosen with intertwining set $J^1B^\times J^1$.
+\source{\cite{BK93}, Ch.~3, (5.1.1) and \S5.2. Bushnell \cite{Bus14}, \S\S3.1--3.2, 4.1, 6.3, 6.5 and 9.1--9.2, especially Prop.~1 of \S9.2.}
+\topic{Occurrence and induction}
+Entries 015--019 concern admissibility, the $\theta$-space in a cuspidal representation, minimal intertwining, and the compact induction criterion for character or vector data. Entry 161 retains the original stratum and its conductor. Entries 182--183 specify the action on the principal subgroup for the minimal cubic case.
+\source{\cite{Bus14}, \S1.1, Prop., \S4.3, Classification Thm.~(1)--(3), and \S9.2. See \cite{BH99}, \S1.1, p.~13, and \cite{BK93}, Lem.~6.2.5.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{217}{S}{5.1}{LocalTypes.Stratum.simple}{LocalMaximalTypes.lean:140}
+\entry{216}{S}{5.1}{LocalTypes.Stratum.residueMap}{LocalMaximalTypes.lean:146}
+\entry{215}{S}{5.1}{LocalTypes.Stratum.groups}{LocalMaximalTypes.lean:149}
+\entry{214}{S}{5.1}{LocalTypes.Stratum.extensions}{LocalMaximalTypes.lean:187}
+\entry{182}{C}{5.3}{ManuscriptLocalProofs.BK_heisenberg}{ManuscriptLocalProofs.lean:198}
+\entry{183}{C}{5.3}{ManuscriptLocalProofs.principal_type}{ManuscriptLocalProofs.lean:207}
+\entry{017}{C}{5.1}{ClassicalIntertwining.minimal_intertwining}{ClassicalIntertwining.lean:65}
+\entry{018}{C}{5.1}{ClassicalIntertwining.type_space}{ClassicalTypeSpace.lean:47}
+\entry{015}{C}{5.3}{ClassicalIntertwining.admissible}{ClassicalTypeSpace.lean:40}
+\entry{016}{C}{5.2}{ClassicalIntertwining.compact_induction}{ClassicalIntertwining.lean:56}
+\entry{019}{C}{17.3}{ClassicalIntertwining.vector_compact_induction}{ClassicalVectorInduction.lean:27}
+\entry{161}{C}{4.1}{Section17ClassicalSimpleTypes.exists_simple_type_data}{Section17ClassicalSimpleTypes.lean:99}
+\endgroup
+\typeout{ENDTOPIC-08 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Types and local factors}
+\hypertarget{topic09}{}\pdfbookmark[1]{09 Classification and the conductor}{p09}
+\kicker{TOPIC 09\hfill PAPER\quad 5, 16, 17}\par\vspace{4pt}
+\pagename{Classification and the conductor}
+\typeout{TOPIC-09 PAGE \thepage}
+
+\topic{Which representation is classified?}
+Inflate a finite cuspidal representation to $J^0$ and extend it compatibly with the chosen scalar character. Tensor with $\kappa$. The result $\Lambda$ is an extended maximal simple type. Its compact induction is supercuspidal, all supercuspidals occur, and the equivalence relation is conjugacy of $(\boldsymbol J,\Lambda)$. This retains more data than the field or the element $\beta$. Level zero uses $F^\times\GL_3(\mathcal O_F)$.
+\source{\cite{BK93}, Ch.~6 and (8.4.1). \cite{Bus14}, \S4.3, Classification Thm., and \S9.3, Prop. For 212 use \S\S3.1--3.2 and 4.1 of the same work.}
+\topic{The numerical input}
+For positive level $n$ and period $e=e(E/F)$ the conductor formula is
+\[
+      e\Sw(\pi)=3n,\qquad \Sw(\pi)=3\,\mathrm{depth}(\pi).
+\]
+Level zero has Swan conductor zero. For the standard Iwahori radical $\mathfrak P$, invariants under $1+\mathfrak P^j$ give $\mathrm{depth}(\pi)\leq (j-1)/3$. The minimal case $3\nmid\Sw(\pi)$ then forces $e=3$, and $n=\Sw(\pi)$. The file \lean{LocalTypeScalars} constructs the scalar extension and proves the equality of central actions.
+\source{\cite{BH14}, \S\S1.2 and 2.1. Moy--Prasad \cite{MP}, \S2.1, p.~100, Thm.~3.5, p.~105.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{208}{S}{5.2}{LocalTypes.ClassicalInput.decomposition}{LocalMaximalTypes.lean:293}
+\entry{209}{S}{5.2}{LocalTypes.ClassicalInput.depthZero}{LocalMaximalTypes.lean:290}
+\entry{213}{S}{5.2}{LocalTypes.ClassicalInput.tensor}{LocalMaximalTypes.lean:287}
+\entry{210}{S}{5.2}{LocalTypes.ClassicalInput.exhaust}{LocalMaximalTypes.lean:220}
+\entry{211}{S}{5.2}{LocalTypes.ClassicalInput.induce}{LocalMaximalTypes.lean:216}
+\entry{207}{S}{5.2}{LocalTypes.ClassicalInput.conjugacy}{LocalMaximalTypes.lean:225}
+\entry{212}{S}{5.3}{LocalTypes.ClassicalInput.minimal_groups}{LocalMaximalTypes.lean:300}
+\entry{206}{S}{5.2}{LocalTypes.ClassicalInput.conductor}{LocalMaximalTypes.lean:231}
+\entry{157}{C}{16.2}{Section17ClassicalDepth.depth}{Section17ClassicalDepth.lean:50}
+\entry{158}{C}{16.2}{Section17ClassicalDepth.depth_le_of_iwahori_fixed}{Section17ClassicalDepth.lean:68}
+\entry{159}{C}{2.1}{Section17ClassicalDepth.swanConductor}{Section17ClassicalDepth.lean:55}
+\entry{160}{C}{16.2}{Section17ClassicalDepth.swan_eq_three_mul_depth}{Section17ClassicalDepth.lean:60}
+\endgroup
+\typeout{ENDTOPIC-09 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Types and local factors}
+\hypertarget{topic10}{}\pdfbookmark[1]{10 Changing the parameter of a simple character}{p10}
+\kicker{TOPIC 10\hfill PAPER\quad 5, 8, 13--15}\par\vspace{4pt}
+\pagename{Changing the parameter of a simple character}
+\typeout{TOPIC-10 PAGE \thepage}
+
+\topic{The character is retained}
+In residue characteristic three consider a minimal cubic stratum of level $m$ with $3\nmid m$. An adapted presentation may require replacing the generator of the parameter field. Entry 023 keeps the prescribed character data through this replacement. Entry 024 records a quadratic approximation in the separable range $2w<m$, where $w$ has the different convention of the paper. In that range the new parameter satisfies the quadratic condition at depth $\lfloor(m+1-w)/2\rfloor$.
+\source{Bushnell--Henniart \cite{BH19Char}, \S\S1.1 and 2.1, definition and Prop.~(2). For the adapted presentation compare \cite{BH19Car}, (10.1.1), (10.6.1) and \S10.6, Lem.~1.}
+\topic{A bounded perturbation}
+For a perturbation $Z$ in the permitted Iwahori power, 027 asks for a presentation whose embedded generator, after conjugation, is the original matrix plus $Z$. Its hypotheses include characteristic zero and an explicit bound on the depth of $Z$. The assertion about the different is conditional on $2w<m$. The subsequent arithmetic with the new generator is performed in Lean.
+\source{\cite{BH19Car}, \S6.1, Prop.~(1)--(2), and \S6.2, Prop., pp.~2005--2006.}
+\topic{Intertwining and twists}
+The assertion in 025 is equality inside the specified simple-character set. For a determinant twist, 026 produces a conjugating element in the first principal subgroup with the required normalization of $H^1$. These are distinct uses of intertwining.
+\source{\cite{BH19Car}, \S2.3, Remarks~(2)--(3), p.~1975, and \S2.5, Note~(2), p.~1977, citing \cite{BK93}, (3.3.2) and (3.5.11).}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{023}{C}{5.3}{CubicParameter.ClassicalAdjustment.adapted}{ClassicalParameterAdjustment.lean:61}
+\entry{024}{C}{8.3}{CubicParameter.ClassicalAdjustment.quadratic}{ClassicalParameterAdjustment.lean:67}
+\entry{027}{C}{13.1}{CubicParameter.ClassicalAdjustment.vary}{ClassicalPerturbation.lean:34}
+\entry{025}{C}{15.4}{CubicParameter.ClassicalAdjustment.same_set}{ClassicalTwistConjugacy.lean:83}
+\entry{026}{C}{15.4}{CubicParameter.ClassicalAdjustment.twist_conjugacy}{ClassicalTwistConjugacy.lean:71}
+\endgroup
+\typeout{ENDTOPIC-10 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Types and local factors}
+\hypertarget{topic11}{}\pdfbookmark[1]{11 The matrix functional equation and local converse}{p11}
+\kicker{TOPIC 11\hfill PAPER\quad 2, 4, 6, 7, 17}\par\vspace{4pt}
+\pagename{The matrix functional equation and local converse}
+\typeout{TOPIC-11 PAGE \thepage}
+
+\topic{The standard integral}
+Use the trace pairing with the additive character of the paper and its self-dual additive measure. For a Schwartz function $\Phi$ on $M_n(F)$ and a matrix coefficient $f$ the power in the standard zeta integral is
+\[
+ Z(\Phi,f,s)=\int_{\GL_n(F)}\Phi(g)f(g)\,|\det g|^{s+(n-1)/2}\,d^\times g .
+\]
+The functional equation exchanges $\Phi$ with its Fourier transform, $f(g)$ with $f(g^{-1})$ and $s$ with $1-s$. For a supercuspidal input of rank greater than one the standard $L$-factors are one. Entries 113--117 and 147--149 specify the conductor, equivalence, central value, scaling by the central character and the two standard factors.
+\source{Godement--Jacquet \cite{GJ72}, Ch.~I, (3.1)--(3.2) and Thm.~3.3(1),(2),(4), pp.~29--31, Props.~5.1(3) and 5.11, pp.~56 and 71. See also \cite{BH14}, \S1.2, and \cite{Hen83}, \S\S2.4--5.}
+\topic{The finite calculation and the converse}
+Entry 256 takes the functional equation for a single coefficient in Laurent coordinates. The specialization to a coset, the shell cancellations and the finite sum in Proposition~7.4 are proved afterwards. In rank three the local converse theorem recovers a supercuspidal representation from its central character and the local factors of all character twists. The trivial $L$-factors explain the use of epsilon factors alone.
+\source{Jacquet--Piatetski-Shapiro--Shalika \cite{JPSS79}, Thm.~7.4, Props.~7.5.1--2 and Lem.~7.5.3, p.~210. For the Laurent input use \cite{GJ72}, Thm.~3.3.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{113}{S}{17.2}{GeneralIwahori.conductor}{GeneralIwahoriConductor.lean:42}
+\entry{114}{S}{17.2}{GeneralIwahori.functional_equation}{GeneralIwahoriConductor.lean:64}
+\entry{115}{C}{2.1}{GodementJacquet.central}{ClassicalGodementJacquet.lean:47}
+\entry{116}{C}{2.5}{GodementJacquet.epsilon_iso}{RankThreeFactors.lean:29}
+\entry{117}{C}{4.2}{GodementJacquet.functional_equation}{ClassicalGodementJacquet.lean:83}
+\entry{147}{C}{2.5}{RankThree.Auto.central_scale}{RankThreeAdditive.lean:37}
+\entry{148}{C}{4.2}{RankThree.AutoClass.standardL}{TameCorrespondence.lean:22}
+\entry{149}{C}{4.2}{RankThree.AutoClass.standardL_eq_one}{TameCorrespondence.lean:27}
+\entry{256}{C}{7.4}{LocalUnram.GJ.theorem_3_3}{LocalGJLaurent.lean:48}
+\entry{118}{C}{2.5}{GodementJacquet.local_converse}{ClassicalLocalConverse.lean:35}
+\endgroup
+\typeout{ENDTOPIC-11 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Types and local factors}
+\hypertarget{topic12}{}\pdfbookmark[1]{12 Unramified cubic types over finite rings}{p12}
+\kicker{TOPIC 12\hfill PAPER\quad 4, 7}\par\vspace{4pt}
+\pagename{Unramified cubic types over finite rings}
+\typeout{TOPIC-12 PAGE \thepage}
+
+\topic{Level one}
+For a regular character of $k_3^\times$, the cuspidal character of $\GL_3(k)$ has degree $(q-1)(q^2-1)$. At a regular elliptic element its value is the sum over the three Frobenius conjugates. For the dual representation the three characters must be inverted. Entries 249--250 retain the values away from the regular case as well as the regular torus values.
+\source{Steinberg \cite{Stein}, p.~230, the degree-three cuspidal row. For the associated local representation see \cite{BH05I}, (2.2.1).}
+\topic{Positive level}
+The classical construction gives a strongly cuspidal representation over $\mathcal O_F/\mathfrak p_F^r$. Entries 247--248 give the original finite representation and the induced basis. Entries 249, 251, 252 and 255 specify the torus values, the weights on the last congruence layer and the inducing model. In the notation of the manuscript the Heisenberg dimension in the basis calculation is
+\[
+                  q^{(j-h)(9-3)/2}.
+\]
+Here $h,j$ are the two congruence depths of the finite type. Entry 254 is induction from the smaller subgroup, with the simple character fixed.
+\source{Aubert--Onn--Prasad--Stasinski \cite{AOPS10}, \S5.2, (5.3), (5.7)--(5.8), Lems.~5.5--6, Thms.~5.9(2) and 5.10(1). For 253--254 see \cite{BH05I}, \S2.2, \S2.3, Lems.~1--3 and the construction preceding Prop.~2.3.}
+\topic{What is proved from these data}
+The theorem \lean{LocalUnram.ClassicalType.compact_induction} identifies the normalized compact induction. Its proof uses evaluation at the identity for induction in stages. The finite Gauss identity is proved in the project. For comparison see Kondo \cite{Kondo63}, p.~245 and \S2.2.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{247}{C}{7.3}{LocalUnram.ClassicalType.finite_construction}{LocalUnramTypes.lean:193}
+\entry{249}{C}{7.3}{LocalUnram.ClassicalType.original_values}{LocalUnramTypes.lean:252}
+\entry{250}{C}{7.3}{LocalUnram.ClassicalType.original_green}{LocalUnramTypes.lean:258}
+\entry{251}{C}{7.3}{LocalUnram.ClassicalType.original_weights}{LocalUnramTypes.lean:604}
+\entry{248}{C}{7.3}{LocalUnram.ClassicalType.induced_basis}{LocalUnramTypes.lean:418}
+\entry{252}{C}{7.3}{LocalUnram.ClassicalType.original_model}{LocalUnramTypes.lean:724}
+\entry{255}{C}{7.4}{LocalUnram.ClassicalType.finite_induction}{LocalUnramTypes.lean:306}
+\entry{253}{C}{7.4}{LocalUnram.ClassicalType.bh_level_one}{LocalUnramTypes.lean:277}
+\entry{254}{C}{7.4}{LocalUnram.ClassicalType.bh_positive}{LocalUnramTypes.lean:321}
+\endgroup
+\typeout{ENDTOPIC-12 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic13}{}\pdfbookmark[1]{13 Witt vectors and the signed Kummer cover}{p13}
+\kicker{TOPIC 13\hfill PAPER\quad 9--11}\par\vspace{4pt}
+\pagename{Witt vectors and the signed Kummer cover}
+\typeout{TOPIC-13 PAGE \thepage}
+
+\topic{Artin--Schreier--Witt theory}
+A character of $k((t))^\times$ killed by $p^h$ can be read from a Witt equation $\mathrm{Fr}(Y)-Y=a$. The displacement $gY-Y$ belongs to $W_h(\mathbf F_p)\simeq\mathbf Z/p^h$. Entry 162 attaches the character to an equation, and 181 supplies the converse in characteristic three. After removal of the constant and tame characters, entry 193 gives a reduced polar representative in the variable $X=t^{-1}$.
+\source{Abbes--Saito \cite{AS10}, \S2.5, (2.5.1)--(2.5.5), pp.~1512--1513, and the proof of Prop.~8.11, especially (8.11.3), pp.~1540--1542.}
+\topic{The residue formula}
+The explicit reciprocity law evaluates the character on $u$ through the Witt trace of a residue of a lifted ghost component times $d\log u$. Entries 163--164 distinguish the full residue identity from its last-layer form. When the residue is divisible by $3^n$, its value modulo $3^{n+1}$ is determined by the finite-field trace of the remaining coefficient. The signs use geometric reciprocity.
+\source{\cite{AS10}, (8.11.3) and the last-layer calculation following it.}
+\topic{Why the minus sign is needed}
+Let $\mathrm{ac}$ denote the leading unit. With $Y^{q-1}=-t^{-1}$ the tame symbol on $u$ becomes $\mathrm{ac}(u)^{-1}$. This cancels the inverse in the chosen isotypic component. The value at $t$ is one. Entry 194 is the general tame-symbol input. The substitution is proved in \lean{Fourier.RayLine.symbol_signed}.
+\source{Serre \cite{Ser79}, Ch.~XIV, \S2, tame Hilbert symbol, with the reciprocity convention of the paper.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{162}{C}{9.1}{WittPolar.artinSchreierWitt}{WittReciprocity.lean:89}
+\entry{181}{C}{9.1}{ManuscriptFourier.Classical.asw_surjective}{ManuscriptFourierArguments.lean:255}
+\entry{163}{C}{11.6}{WittPolar.explicit_residue}{FourierWittEvaluation.lean:33}
+\entry{164}{C}{9.1}{WittPolar.ghost_residue}{WittGhost.lean:38}
+\entry{193}{S}{10.2}{Fourier.RayLine.polar_reciprocity}{LocalRayFactors.lean:150}
+\entry{194}{S}{10.2}{Fourier.RayLine.tame_reciprocity}{LocalRayFactors.lean:94}
+\endgroup
+\typeout{ENDTOPIC-13 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic14}{}\pdfbookmark[1]{14 Local Fourier transformation and its inverse}{p14}
+\kicker{TOPIC 14\hfill PAPER\quad 9, 10, 16, 17}\par\vspace{4pt}
+\pagename{Local Fourier transformation and its inverse}
+\typeout{TOPIC-14 PAGE \thepage}
+
+\topic{Slope categories and ranks}
+The local transform is formed by vanishing cycles, with its Weil action. For the branch from $0$ to $\infty$, the dimension of the output is
+\[
+       \dim\mathcal F^{(0,\infty)}(V)
+       =\dim V+\Sw(V)=a(V)+\dim V^{I}.
+\]
+For the branch from $\infty$ to $\infty$ the source has slopes greater than one, and the rank is $\Sw(V)-\dim V$. The source restrictions are essential. Entries 071--078 include the functors, their inverse equivalences on the appropriate ranges and the inertia comparison.
+\source{Laumon \cite{Lau87}, \S\S2.1.2.4--5, p.~152, Def.~2.4.2.3, Thm.~2.4.3(i)--(iii), pp.~163--164. See \cite{SGA7}, Exp.~XIII, 2.1.3 for the stalk convention. For local monodromy see \cite{SGA7I}, Exp.~I, Thm.~1.2.}
+\topic{Exactness and constant factors}
+The transformation at zero carries exact sequences to exact sequences. Tensoring by an unramified line commutes with the operation by the projection formula. Thus the determinant picks up the same line to the power of the output rank. This is the source of the correction for removing and restoring a Weil scalar.
+\source{\cite{Lau87}, Thm.~2.4.3(i)(a)--(b), and \cite{SGA4III}, Exp.~XVII, 5.2.9.}
+\topic{Which determinant theorem is used?}
+The current local comparison reconstructs the determinant through lines, virtual differences and stationary phase. The separate input \lean{Fourier.Laumon.cycles_det} is excluded by the verification register. Laumon's local functors and rank theorems remain in use.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{071}{C}{9.3}{Fourier.Laumon.cycles}{LaumonTransform.lean:59}
+\entry{072}{C}{9.3}{Fourier.Laumon.cycles_equivalence}{LaumonTransform.lean:66}
+\entry{073}{C}{9.3}{Fourier.Laumon.cycles_monodromy}{LaumonTransform.lean:76}
+\entry{074}{C}{10.4}{Fourier.Laumon.cycles_rank_zero}{FourierDeterminant.lean:64}
+\entry{075}{C}{16.2}{Fourier.Laumon.geometric_equivalence}{LaumonInverse.lean:73}
+\entry{076}{C}{16.2}{Fourier.Laumon.inverseCycles}{LaumonInverse.lean:49}
+\entry{077}{C}{16.2}{Fourier.Laumon.inverse_equivalence}{LaumonInverse.lean:55}
+\entry{078}{C}{16.2}{Fourier.Laumon.inverse_monodromy}{LaumonInverse.lean:65}
+\entry{067}{C}{10.3}{Fourier.Invariants.Classical.constant_twist}{FourierExactInvariants.lean:90}
+\entry{068}{C}{10.1}{Fourier.Invariants.Classical.exact_stalk}{FourierExactInvariants.lean:76}
+\entry{069}{C}{10.1}{Fourier.Invariants.Classical.rank}{FourierExactInvariants.lean:84}
+\endgroup
+\typeout{ENDTOPIC-14 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic15}{}\pdfbookmark[1]{15 Polynomial phases and the Euler product}{p15}
+\kicker{TOPIC 15\hfill PAPER\quad 10}\par\vspace{4pt}
+\pagename{Polynomial phases and the Euler product}
+\typeout{TOPIC-15 PAGE \thepage}
+
+\topic{The dimension of the compactly supported group}
+Let $L$ be a ray character sheaf on $\mathbb G_m$ with Swan conductor $a$ at zero, tame at infinity. Twist it by the Artin--Schreier sheaf of a polynomial $H$ of degree $h>0$ prime to $p$, using a nontrivial additive character. The twist has break $h$ at infinity. For the resulting sheaf $M$, the conductor formula gives
+\[
+ \chi_c(\mathbb G_m,M)=2-(1+a)-(1+h)=-a-h.
+\]
+There are no compactly supported sections and no geometric coinvariants. Thus $H^1_c$ has dimension $a+h$. The nondivisibility condition is used for the break, and positivity of the break suffices for the vanishing.
+\source{Abbes--Saito \cite{AS10}, \S2.5, (2.5.1)--(2.5.5). Deligne \cite{Del74}, Scholie~2.10, p.~283. Laumon \cite{Lau87}, (2.1.2.8), \S2.2.1 and Thm.~2.2.1.2, pp.~154--156.}
+\topic{From Frobenius to monic polynomials}
+With only $H_c^1$ left, the Euler product is $\det(1-T\operatorname{Fr}\mid H_c^1)$. Entry 082 expresses its coefficient of $T^d$ as a sum over effective cycles of degree $d$ on the torus, equivalently monic polynomials of degree $d$ with nonzero constant term. The additive trace supplies the sign in the phase. For the linear family, a constant twist multiplies the Frobenius operator by its scalar. The finite-source comparison identifies the local action with vanishing cycles.
+\source{\cite{Del74}, (1.14.1)--(1.14.3) and (1.15), pp.~280--281. \cite{Lau87}, (1.1.3)--(1.1.4), pp.~139--140, and \S2.5.5, pp.~167--168. For 192 use the projection formula \cite{SGA4III}, Exp.~XVII, 5.2.9.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{079}{C}{10.3}{Fourier.PolynomialStalk.Classical.asBreak}{FourierPolynomialStalk.lean:65}
+\entry{080}{C}{10.3}{Fourier.PolynomialStalk.Classical.asBreak_eq}{FourierPolynomialStalk.lean:69}
+\entry{081}{C}{10.3}{Fourier.PolynomialStalk.Classical.compact}{FourierPolynomialStalk.lean:61}
+\entry{082}{C}{10.4}{Fourier.PolynomialStalk.Classical.euler}{FourierPolynomialStalk.lean:91}
+\entry{083}{C}{10.3}{Fourier.PolynomialStalk.Classical.gos}{FourierPolynomialStalk.lean:82}
+\entry{084}{C}{10.3}{Fourier.PolynomialStalk.Classical.vanish}{FourierPolynomialStalk.lean:75}
+\entry{191}{S}{10.3}{Fourier.LinearFamily.Classical.finite_transform}{LocalRayFactors.lean:313}
+\entry{192}{S}{10.3}{Fourier.LinearFamily.Classical.projection}{LocalRayFactors.lean:300}
+\endgroup
+\typeout{ENDTOPIC-15 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic16}{}\pdfbookmark[1]{16 Stationary phase and residue extensions}{p16}
+\kicker{TOPIC 16\hfill PAPER\quad 10}\par\vspace{4pt}
+\pagename{Stationary phase and residue extensions}
+\typeout{TOPIC-16 PAGE \thepage}
+
+\topic{Separating the contributions}
+Apply stationary phase to the finite map determined by the polynomial phase. The trace of any positive power of a test action on the generic term is the sum of the traces on the term at zero and on the remaining branches. At each other place the branch is measured by the difference between a numerator and a denominator. The inputs give the stalks, this additive equality and descent with Frobenius. The project carries out the resulting determinant calculation.
+\source{Laumon \cite{Lau87}, Cor.~2.3.1.3(i), Props.~2.3.2.1(iii) and 2.3.3.1(iii), Lem.~2.4.2.1, Def.~2.4.2.3 and Thm.~2.4.3(ii)(b), pp.~158--164. See \cite{SGA7}, Exp.~XIII, 2.1.7.1, and \cite{SGA4III}, Exp.~XVII, 5.2.6--10.}
+\topic{A point of degree greater than one}
+For a residue extension of degree $f$, the conjugate stalks form one Frobenius orbit. In suitable coordinates Frobenius shifts the $f$ summands cyclically and acts on the last return by an operator $A$. Consequently
+\[
+ \det(1-T\operatorname{cyc}(A))=\det(1-T^f A).
+\]
+Entries 093 and 095 supply these coordinates for the transformed and inertia-fixed spaces. Entry 094 concerns induction of an equal-rank difference, so the induction constants cancel. The final two inputs express a finite extension by a substitution of uniformizers after extending constants, and use transitivity of induction.
+\source{Deligne \cite{Del73}, Thm.~4.1(3), p.~535. Langlands \cite{Langlands}, \S1 and proof of Lem.~2.2, pp.~8--9. Serre \cite{Ser79}, Ch.~II, \S\S4--5. For the finite direct image use \cite{SGA7}, Exp.~XIII, 2.1.7.1, in the stalk construction of \cite{Lau87}, Def.~2.4.2.3.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{088}{C}{10.3}{Fourier.Stationary.Geometric.branch}{FourierStationaryStalk.lean:50}
+\entry{089}{C}{10.3}{Fourier.Stationary.Geometric.descent}{FourierStationaryStalk.lean:85}
+\entry{090}{C}{10.3}{Fourier.Stationary.Geometric.generic}{FourierStationaryStalk.lean:46}
+\entry{091}{C}{10.3}{Fourier.Stationary.Geometric.localization}{FourierStationaryStalk.lean:74}
+\entry{092}{C}{10.3}{Fourier.Stationary.Geometric.stationary}{FourierStationaryStalk.lean:57}
+\entry{093}{C}{10.7}{Fourier.Stationary.Residue.cycles_orbit}{FourierResidueInduction.lean:43}
+\entry{094}{C}{10.7}{Fourier.Stationary.Residue.epsilon_zero}{FourierResidueInduction.lean:32}
+\entry{095}{C}{10.7}{Fourier.Stationary.Residue.fixed_orbit}{FourierResidueInduction.lean:23}
+\entry{096}{C}{10.7}{Fourier.Stationary.Residue.push}{FourierResidueInduction.lean:20}
+\entry{097}{C}{10.7}{Fourier.Stationary.Tower.coordinates}{FourierStationaryTower.lean:24}
+\entry{098}{C}{10.7}{Fourier.Stationary.Tower.transitivity}{FourierStationaryTower.lean:54}
+\endgroup
+\typeout{ENDTOPIC-16 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic17}{}\pdfbookmark[1]{17 Finite monodromy and the affine line}{p17}
+\kicker{TOPIC 17\hfill PAPER\quad 10, 11}\par\vspace{4pt}
+\pagename{Finite monodromy and the affine line}
+\typeout{TOPIC-17 PAGE \thepage}
+
+\topic{Changing the base point}
+On a connected scheme, paths identify the fibre functors at geometric points. For an abelian finite coefficient group $B$, a $B$-torsor gives a character of the fundamental group independent of the path. Conversely the character determines the torsor up to isomorphism. The identifications in 197--199 respect pullback and extension of the coefficient group.
+\source{\cite{SGA1}, Exp.~V, \S\S4 and 7. The Stacks Project \cite{Stacks}, \S58.6, especially Thm.~58.6.2 and Lem.~58.6.3.}
+\topic{Two prime-order cases}
+Over the geometric affine line the units are constants and the Picard group is zero. The Kummer sequence therefore kills the geometric part of a character of prime order different from $p$. For order $p$ the Artin--Schreier sequence instead gives a polynomial $f$ modulo $g^p-g$. The obstruction to a rational solution above a point $y$ is
+\[
+  \Tr_{k(y)/\mathbb F_p} f(y).
+\]
+Entry 218 uses just the implication from trivial Frobenius value to zero trace. The paper's detection argument uses the variation of these traces with $y$.
+\source{\cite{Stacks}, Tags 03PK and 0A3J, together with vanishing of higher quasi-coherent cohomology on affine schemes, Tag 01XB.}
+\topic{The parameter along a section}
+For the smooth relative curve in 196 one chooses a generator of the conormal line on the affine base. Regularity identifies successive quotients with symmetric powers. The resulting compatible formal coordinates give the required parameter along the section.
+\source{\cite{Stacks}, Tags 0638, 062Z and 0AIX. Bhatt \cite{Bhatt}, Thm.~1.1, for passage from compatible jets to a point over a complete ring.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{001}{C}{10.3}{AffineEtale.path_exists}{AffineDetection.lean:23}
+\entry{197}{S}{11.2}{Fourier.RelativeSection.ClassicalInput.monodromy}{LocalRelativeSections.lean:141}
+\entry{198}{S}{11.2}{Fourier.RelativeSection.ClassicalInput.monodromy_change}{LocalRelativeSections.lean:151}
+\entry{199}{S}{11.2}{Fourier.RelativeSection.ClassicalInput.monodromy_pull}{LocalRelativeSections.lean:146}
+\entry{218}{C}{11.1}{AffineEtale.Local.artinSchreier}{LocalAffineTrace.lean:69}
+\entry{219}{C}{11.1}{AffineEtale.Local.kummer}{LocalAffineTrace.lean:63}
+\entry{196}{S}{11.3}{Fourier.RelativeSection.ClassicalInput.formal_parameter}{LocalRelativeSections.lean:198}
+\endgroup
+\typeout{ENDTOPIC-17 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic18}{}\pdfbookmark[1]{18 Inertia along a boundary divisor}{p18}
+\kicker{TOPIC 18\hfill PAPER\quad 11}\par\vspace{4pt}
+\pagename{Inertia along a boundary divisor}
+\typeout{TOPIC-18 PAGE \thepage}
+
+\topic{Spreading out the inertia test}
+For a finite-image character near a boundary, the stalk of $j_*L$ at a geometric boundary point is the invariant part under inertia on the strict trait. Generic base change, after shrinking the parameter line, compares these invariant dimensions with those on transverse traits.
+\[
+ \dim V^{I_{\rm gen}}=\dim V^{I_y}
+ \quad\text{for }y\text{ outside the zero set of a nonzero polynomial.}
+\]
+For the regular permutation representation of the finite image the invariant dimension counts orbits. It has the full value precisely when inertia acts trivially. Entry 053 records this unramifiedness test. Entry 085 retains the dimension itself. In the completed setting the finite cover is first descended to a punctured henselian neighbourhood.
+\source{Deligne \cite{SGA4h}, \emph{Th\'eor\`emes de finitude}, 1.1 and 1.9. For the comparison with completion see Bouthier--\v{C}esnavi\v{c}ius \cite{BC}, Thm.~2.3.4. For the strict trait see \cite{Stacks}, Tag 0BTD.}
+\topic{Extending across the divisor}
+Once inertia at the generic point is trivial, purity on the regular ambient scheme extends the finite \'etale cover across the entire divisor. Restriction to a henselian trait then computes the unramified character by its special fibre. These are distinct steps, used once with polynomial coordinates and once with power series.
+\source{Zariski--Nagata purity, \cite{SGA1}, Exp.~X, Thm.~3.1, or \cite{Stacks}, Lem.~58.21.4 (Tag 0BMB). For specialization use Lem.~10.153.7 (Tag 04GK).}
+\topic{Where the comparison is used}
+The two triples in the table concern the algebraic torus and the relative punctured formal neighbourhood. They allow the fibrewise identities of the determinant characters to be tested on the base, where the affine-line calculation applies.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{053}{C}{11.2}{Fourier.Geometry.Classical.generic_inertia}{FourierBoundaryExtension.lean:48}
+\entry{055}{C}{11.2}{Fourier.Geometry.Classical.purity}{FourierBoundaryExtension.lean:58}
+\entry{059}{C}{11.2}{Fourier.Geometry.Classical.trait}{FourierBoundaryExtension.lean:67}
+\entry{085}{C}{11.2}{Fourier.RelativeBasis.Classical.generic_rank}{RelativeBoundary.lean:81}
+\entry{086}{C}{11.2}{Fourier.RelativeBasis.Classical.purity}{RelativeBoundary.lean:91}
+\entry{087}{C}{11.2}{Fourier.RelativeBasis.Classical.trait}{RelativeBoundary.lean:99}
+\endgroup
+\typeout{ENDTOPIC-18 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic19}{}\pdfbookmark[1]{19 The two Fourier determinant families}{p19}
+\kicker{TOPIC 19\hfill PAPER\quad 11}\par\vspace{4pt}
+\pagename{The two Fourier determinant families}
+\typeout{TOPIC-19 PAGE \thepage}
+
+\topic{From conductors to lisse sheaves}
+For $r=m-3$, $d=\Sw(\nu)$ and $S=\max(m,3d)$ the two integrands on $\mathbb G_m$ have Swan pairs $(0,m)$ and $(rd+S,m)$ at zero and infinity. After extension by zero, the constant-conductor criterion gives lissity in the parameters. Degree-one concentration gives ranks $m$ and $rd+S+m$. Entry 190 is the openness of the strict superlevel sets for the Swan conductor.
+\source{Laumon \cite{Lau81}, Thm.~2.1.1(i)--(ii), Cor.~2.1.2 and Rem.~2.1.3, pp.~185--187. For the canonical extension in 054 see \cite{Lau87}, Thm.~2.2.2.2 and following paragraph, p.~157.}
+\topic{Fixed summands and extension of constants}
+Stationary phase gives the tame term $T_0$ and the wild term in the first family. The fixed term in the second is $\mathcal F^{(0,\infty)}(T_0\nu)$. Taking determinants and dividing out these fixed factors leaves the two lines of Proposition~11.5. Entries 049--052, 054 and 056--058 use the chosen coefficient identification. Entries 167--171 give the corresponding operations for a variable coefficient prime.
+\source{\cite{Lau87}, Cor.~2.3.1.3(ii), Prop.~2.3.3.1(iii), Prop.~2.4.2.2, Def.~2.4.2.3 and Thm.~2.4.3(i),(iii).}
+\topic{Finite coefficients in the local transform}
+For 057 apply base change to the finite extension of constants. Takeuchi's four assertions give, in order, derived coefficient change, arbitrary base change, the criterion for local constancy using reduced total dimensions, and preservation of Tor amplitude $[0,0]$. Only the local Fourier functor is needed here.
+\source{Takeuchi \cite{Tak23}, \S3.2, Def.~3.3, pp.~14641--14642, and Prop.~3.4(1)--(4), p.~14642.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{049}{C}{11.5}{Fourier.Geometry.Classical.coeff}{FourierRelativeCycles.lean:85}
+\entry{050}{C}{11.5}{Fourier.Geometry.Classical.compact}{FourierRelativeCycles.lean:89}
+\entry{051}{C}{11.5}{Fourier.Geometry.Classical.compact_lisse}{FourierRelativeCycles.lean:97}
+\entry{052}{C}{11.5}{Fourier.Geometry.Classical.finite_image}{FourierSourceFamily.lean:49}
+\entry{054}{C}{11.5}{Fourier.Geometry.Classical.katz}{FourierSourceFamily.lean:38}
+\entry{056}{C}{11.5}{Fourier.Geometry.Classical.regular_origin}{FourierRelativeCycles.lean:116}
+\entry{057}{C}{11.5}{Fourier.Geometry.Classical.restrict_zero}{FourierFirstFamily.lean:94}
+\entry{058}{C}{11.5}{Fourier.Geometry.Classical.stationary}{FourierRelativeCycles.lean:109}
+\entry{167}{S}{11.5}{Fourier.Geometry.Adic.ClassicalInput.compact}{ManuscriptAdicFamilies.lean:372}
+\entry{168}{S}{11.5}{Fourier.Geometry.Adic.ClassicalInput.compact_lisse}{ManuscriptAdicFamilies.lean:380}
+\entry{169}{S}{11.5}{Fourier.Geometry.Adic.ClassicalInput.finite_image}{ManuscriptAdicFamilies.lean:410}
+\entry{170}{S}{11.5}{Fourier.Geometry.Adic.ClassicalInput.regular_origin}{ManuscriptAdicFamilies.lean:399}
+\entry{171}{S}{11.5}{Fourier.Geometry.Adic.ClassicalInput.stationary}{ManuscriptAdicFamilies.lean:392}
+\entry{190}{S}{11.5}{Fourier.Geometry.Adic.ClassicalInput.swan_open}{LocalGeometricFamily.lean:261}
+\endgroup
+\typeout{ENDTOPIC-19 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic20}{}\pdfbookmark[1]{20 Finite coefficients and compact supports}{p20}
+\kicker{TOPIC 20\hfill PAPER\quad 11}\par\vspace{4pt}
+\pagename{Finite coefficients and compact supports}
+\typeout{TOPIC-20 PAGE \thepage}
+
+\topic{A lattice and a perfect complex}
+Choose a field of definition finite over $\mathbb Q_\ell$ with $\ell\ne3$. A continuous representation of a profinite group over this field preserves a lattice. Indeed the stabilizer of any lattice is open, so the orbit is finite and the sum of the translates is a stable lattice. This is the elementary fact recorded in 066 and 178.
+
+For a finite local coefficient ring $\Lambda$, the inputs give the compactly supported stalks, their constructible support, a perfect representative and compatibility with derived coefficient change. In particular a stalk can be represented by a bounded finite free complex.
+\source{\cite{SGA4III}, Exp.~XVII, 5.1.9, 5.2.6--10 and 5.3.6. For the algebra see \cite{Stacks}, Tags 064N, 0656 and 00NV.}
+\topic{Why only degree one remains}
+On a geometric torus a lisse sheaf has no nonzero compactly supported section. Cohomology above degree two vanishes. By duality the degree-two group, up to a Tate twist, is a quotient of the fibre on which geometric monodromy acts trivially. A purely wild positive break at one end rules out this quotient after reduction.
+\source{\cite{SGA4III}, Exp.~XVII, 6.1.2--3, and Exp.~XVIII, 3.2.5--6. The local transform and the compactly supported groups are treated separately in Proposition~11.5.}
+\topic{From the residue field to the coefficient ring}
+Cancel unit entries in the differential. The remaining complex has zero differential modulo the maximal ideal. Nakayama's lemma forces every other term to vanish. Thus $H_c^1$ is finite free and ordinary tensor product computes its change of coefficients. The two lists below reflect the original prime and the general prime.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{060}{S}{11.5}{Fourier.Geometry.CoefficientStalk.SGA.Hc}{FourierCoefficientStalk.lean:338}
+\entry{061}{S}{11.5}{Fourier.Geometry.CoefficientStalk.SGA.above_curve}{FourierCoefficientConcentration.lean:181}
+\entry{062}{S}{11.5}{Fourier.Geometry.CoefficientStalk.SGA.perfect}{FourierCoefficientStalk.lean:397}
+\entry{063}{S}{11.5}{Fourier.Geometry.CoefficientStalk.SGA.sections}{FourierCoefficientStalk.lean:355}
+\entry{064}{S}{11.5}{Fourier.Geometry.CoefficientStalk.SGA.support}{FourierCoefficientStalk.lean:346}
+\entry{065}{S}{11.5}{Fourier.Geometry.CoefficientStalk.SGA.top}{FourierCoefficientStalk.lean:366}
+\entry{066}{S}{11.5}{Fourier.Geometry.CoefficientStalk.stable_lattice}{FourierCoefficientStalk.lean:224}
+\entry{172}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.CompactSupport.Hc}{ManuscriptAdicFamilies.lean:704}
+\entry{173}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.CompactSupport.above_curve}{ManuscriptAdicFamilies.lean:862}
+\entry{174}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.CompactSupport.perfect}{ManuscriptAdicFamilies.lean:763}
+\entry{175}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.CompactSupport.sections}{ManuscriptAdicFamilies.lean:721}
+\entry{176}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.CompactSupport.support}{ManuscriptAdicFamilies.lean:712}
+\entry{177}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.CompactSupport.top}{ManuscriptAdicFamilies.lean:732}
+\entry{178}{S}{11.5}{Fourier.Geometry.Adic.CoefficientStalk.stable_lattice}{ManuscriptAdicFamilies.lean:629}
+\endgroup
+\typeout{ENDTOPIC-20 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic21}{}\pdfbookmark[1]{21 Cohomology of an affine component}{p21}
+\kicker{TOPIC 21\hfill PAPER\quad 12}\par\vspace{4pt}
+\pagename{Cohomology of an affine component}
+\typeout{TOPIC-21 PAGE \thepage}
+
+\topic{The comparison map}
+For the Artin--Schreier sheaf $L_p$ on $\mathbb A^1$ given by a polynomial $p$, write $c_p$ for the natural map from compactly supported to ordinary cohomology in degree one. With no inertia invariants at infinity, the boundary sequence gives injectivity. If the Swan conductor there is $b$, then
+\[
+ \chi_c(\mathbb A^1,L_p)=2-(1+b), \qquad
+ \dim H_c^1(\mathbb A^1,L_p)=b-1 .
+\]
+Here $H_c^0$ and $H_c^2$ vanish. Duality computes the dimension of the ordinary group from compact cohomology of $L_{-p}$. This is the affine-line calculation needed on a component.
+\source{Deligne \cite{Del74}, Thm.~2.8, Scholie~2.10 and 2.11, pp.~282--283. Laumon \cite{Lau87}, \S2.2.1 and Thm.~2.2.1.2, pp.~155--156.}
+\topic{Extending and restricting a class}
+Write $j$ for an open immersion of a chart. Extension by zero and restriction yield $c_p$ when the chart is read back on itself. If $i$ has disjoint image then $i^*j_!=0$. On a chosen sheet the projection following inclusion recovers the corresponding comparison map. Translation that preserves the chart commutes with extension. These identities underlie the linear maps of Lemma~12.1 and Proposition~12.2.
+\source{\cite{SGA4III}, Exp.~XVII, \S5, and \cite{SGA7}, Exp.~XIII, 2.1.7.1--4. Compare Abbes--Saito \cite{AS10}, \S4.15, (4.15.2), and \S4.18.}
+\topic{Reading the declarations}
+Entries 033--041 and 044 give the cohomology groups and maps in concrete coordinates. The second group supplies the \'etale operations and comparison isomorphisms for the henselian construction.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{033}{C}{12.1}{Fourier.Component.Classical.adjunction}{FourierNearbyCycles.lean:76}
+\entry{034}{C}{12.1}{Fourier.Component.Classical.affineLine}{FourierAffineCohomology.lean:50}
+\entry{035}{C}{12.1}{Fourier.Component.Classical.affine_top}{FourierAffineCohomology.lean:58}
+\entry{036}{C}{12.1}{Fourier.Component.Classical.affine_zero}{FourierAffineCohomology.lean:53}
+\entry{037}{C}{12.1}{Fourier.Component.Classical.boundary}{FourierAffineCohomology.lean:73}
+\entry{038}{C}{12.1}{Fourier.Component.Classical.direct_sum}{FourierNearbyCycles.lean:100}
+\entry{039}{C}{12.1}{Fourier.Component.Classical.duality}{FourierAffineCohomology.lean:78}
+\entry{040}{C}{12.2}{Fourier.Component.Classical.empty_support}{FourierNearbyCycles.lean:82}
+\entry{041}{C}{12.2}{Fourier.Component.Classical.extend_natural}{FourierNearbyCycles.lean:88}
+\entry{044}{C}{12.1}{Fourier.Component.Classical.gos}{FourierAffineCohomology.lean:64}
+\entry{184}{S}{12.1}{Fourier.Component.Henselian.affineCoordinates}{LocalHenselianComponents.lean:167}
+\entry{185}{S}{12.1}{Fourier.Component.Henselian.baseChange}{LocalHenselianComponents.lean:105}
+\entry{188}{S}{12.1}{Fourier.Component.Henselian.empty}{LocalHenselianComponents.lean:111}
+\entry{189}{S}{12.1}{Fourier.Component.Henselian.etale}{LocalHenselianComponents.lean:99}
+\endgroup
+\typeout{ENDTOPIC-21 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{Fourier transformation and ramification}
+\hypertarget{topic22}{}\pdfbookmark[1]{22 Nearby cycles and the Legendre formula}{p22}
+\kicker{TOPIC 22\hfill PAPER\quad 11, 12}\par\vspace{4pt}
+\pagename{Nearby cycles and the Legendre formula}
+\typeout{TOPIC-22 PAGE \thepage}
+
+\topic{From the cover to a local representation}
+A finite direct image followed by tensoring with the Fourier kernel may be computed on the cover by pulling the kernel back. Proper base change then identifies the resulting nearby cycles with the local Fourier stalk. The chosen chart gives restriction and extension maps and a decomposition by sheets. Transport of a summand tracks the translated sheet, including its descent action.
+\source{Laumon \cite{Lau87}, 2.4.2.1--3, pp.~162--163. \cite{SGA4III}, Exp.~XVII, 5.2.9, and \cite{SGA7}, Exp.~XIII, 2.1.7.1 and 2.1.7.5. See also \cite{AS10}, proof of Prop.~3.6 and \S4.15.}
+\topic{What the formal comparison supplies}
+Nearby cycles on the formal neighbourhood of a closed subscheme compute the restriction of the algebraic nearby cycles. This allows transport to be read on the same completed chart. Entries 186--187 supply the site and operations. The proof in \S12 uses their functoriality to construct the component map with its Weil action.
+\source{Berkovich \cite{Berk}, Thm.~3.1, p.~374, for constructible torsion coefficients of order prime to the residue characteristic. For the algebraic operations see \cite{SGA7}, Exp.~XIII, 2.1.7.1--2.}
+\topic{The separate calculation in Proposition 11.4}
+For the wild rank-one inducing character the Legendre equation is exact. The logarithmic derivative orders are $0$ and $1$, and the remaining inequality in characteristic three is $3<m$. Under these hypotheses the transform is induced from the line specified by the original character, the phase, the quadratic character and the Gaussian factor. The choice of parameter and verification of the hypotheses belong to the cubic argument.
+\source{Abbes--Saito \cite{AS10}, Thm.~3.9, with hypothesis (iv$'$) and formula (3.9.1), p.~1521. Entry 100 records the case of the exact critical equation.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{042}{C}{12.1}{Fourier.Component.Classical.factors}{FourierNearbyCycles.lean:96}
+\entry{043}{C}{12.2}{Fourier.Component.Classical.finite_projection}{FourierNearbyCycles.lean:63}
+\entry{045}{C}{12.1}{Fourier.Component.Classical.nearby}{FourierNearbyCycles.lean:57}
+\entry{046}{C}{12.2}{Fourier.Component.Classical.summand_natural}{FourierNearbyCycles.lean:115}
+\entry{047}{C}{12.2}{Fourier.Component.Classical.transport}{FourierNearbyCycles.lean:108}
+\entry{048}{C}{12.1}{Fourier.Component.Classical.window}{FourierNearbyCycles.lean:70}
+\entry{186}{S}{12.3}{Fourier.Component.Henselian.diskOperations}{LocalHenselianComponents.lean:312}
+\entry{187}{S}{12.3}{Fourier.Component.Henselian.diskSite}{LocalHenselianComponents.lean:248}
+\entry{100}{C}{11.4}{Fourier.abbes_saito}{AbbesSaitoStationary.lean:55}
+\endgroup
+\typeout{ENDTOPIC-22 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{The correspondence and close fields}
+\hypertarget{topic23}{}\pdfbookmark[1]{23 The Galois count and the rank-two input}{p23}
+\kicker{TOPIC 23\hfill PAPER\quad 16--18}\par\vspace{4pt}
+\pagename{The Galois count and the rank-two input}
+\typeout{TOPIC-23 PAGE \thepage}
+
+\topic{General position in mixed characteristic}
+For $m>0$ prime to three, impose the determinant normalization $\det\rho(\varpi)=1$ on the Galois classes in general position. General position here means that no character twist lowers the Swan conductor. For finite-image classes as in \lean{KochSet}, the number in entry 257 is
+\[
+                       3(q-1)^2q^{m-1}.
+\]
+The conductor and the value of the determinant on a uniformizer both matter. The count is on the Galois side. The comparison with the automorphic count and the transfer between central values are separate arguments.
+\source{Koch \cite{Koch80}, pp.~244, 246 (\S2.1), Thm.~4.6, Prop.~5.1 and Thm.~5.9, p.~267.}
+\topic{Which correspondence is assumed?}
+In rank two the input is a bijection between irreducible Weil classes and supercuspidal classes, with its determinant, twist and local-factor compatibilities. The odd residue characteristic proof uses admissible pairs. The dyadic proof includes primitive parameters. The paper specifies two changes in the proof of this input. It uses local existence and uniqueness of epsilon factors in place of the argument in \S\S30.7--30.9, and proves the assertion used in \S48.5 locally. The rank-three correspondence is the result being constructed.
+\source{Bushnell--Henniart \cite{BH06}, \S33.4, Thm.~and following Prop., \S34.4, Existence Thm.~in \S50.3 with \S\S50.3--6, Bijectivity Thm.~in \S52.1 with \S\S52.4--7. For the two changes see \S29.4 and \S48.5, pp.~302--303, and the proof of Proposition~18.2 of the paper.}
+\topic{The meaning of supercuspidal}
+Vanishing of all proper Jacquet modules excludes subquotients of proper induction. In the converse direction a nonzero Jacquet module yields an embedding into normalized induction. These are the two inputs to the formulation used in the introduction.
+\source{Bernstein--Zelevinsky \cite{BZ}, \S2.3(b) and \S2.4.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{257}{C}{17.4}{RankThree.LocalCount.koch_general_position}{LocalCount.lean:47}
+\entry{154}{C}{18.2}{RankTwo.AutoClass.standardEpsilon}{SmallRankInputs.lean:27}
+\entry{155}{C}{18.2}{RankTwo.AutoClass.standardL}{SmallRankInputs.lean:25}
+\entry{156}{C}{18.2}{RankTwo.bushnell_henniart}{SmallRankInputs.lean:40}
+\entry{204}{S}{Main}{Full.General.Proper.bz_disjoint}{LocalGeneralClassification.lean:105}
+\entry{205}{S}{Main}{Full.General.Proper.bz_unit}{LocalGeneralClassification.lean:113}
+\endgroup
+\typeout{ENDTOPIC-23 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{The correspondence and close fields}
+\hypertarget{topic24}{}\pdfbookmark[1]{24 Weil--Deligne blocks and Langlands quotients}{p24}
+\kicker{TOPIC 24\hfill PAPER\quad 18}\par\vspace{4pt}
+\pagename{Weil--Deligne blocks and Langlands quotients}
+\typeout{TOPIC-24 PAGE \thepage}
+
+\topic{The nilpotent operator}
+For a Frobenius-semisimple parameter $(V,N)$, the relation $r(w)Nr(w)^{-1}=|w|N$ makes $N$ shift the isotypic spaces along norm twists. Evaluation identifies each isotypic space with an irreducible representation tensored with its multiplicity space. A homogeneous chain basis then gives
+\[
+                  (V,N)\simeq\bigoplus_i \tau_i\otimes\operatorname{Sp}_{a_i}.
+\]
+Entry 110 records the block theorem. The proof using 179 and 180 starts with linear algebra on the multiplicity spaces. There the interval-basis input is existence alone.
+\source{Tate \cite{Tate}, \S\S4.1.4--5. Henniart \cite{Hen83}, \S\S2.7--8, pp.~16--17. For the chain basis see Crawley-Boevey \cite{CB}, Thm.~1.1, applied to the finite linearly ordered set of twists.}
+\topic{The representation attached to the blocks}
+After ordering by real exponents, normalized induction of the essentially square-integrable blocks has a unique irreducible quotient. Every irreducible admissible class occurs, and its ordered data are unique up to permutation within ties. Interchanging adjacent unlinked factors preserves the induced class. The principal-series cases distinguish a determinant character from its Steinberg counterpart even when the underlying semisimple parameter is the same.
+\source{Konno \cite{Kon03}, Cor.~3.2 and Thm.~3.5, with \S\S2--3. Zelevinsky \cite{Zel80}, \S1, \S3, Thm.~4.2, Ex.~9.2, Thms.~9.3 and 9.7(a)--(b). For admissibility see \cite{BZ}, \S2.5.}
+\topic{How the two lists are used}
+The declarations \lean{block_theorem} and \lean{classification} are the rank-three inputs. Entries 200--202 treat arbitrary positive total rank, and 203 specifies the ordered rank-two quotient.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{110}{C}{18.1}{Full.block_theorem}{WeilDeligneBlocks.lean:107}
+\entry{179}{S}{18.1}{Full.GeneralBlocks.Homogeneous.interval_basis}{ManuscriptHomogeneousBlocks.lean:71}
+\entry{180}{S}{18.1}{Full.GeneralBlocks.Homogeneous.isotypic_evaluation}{ManuscriptHomogeneousBlocks.lean:100}
+\entry{105}{C}{18.6}{Full.IrrClass.admissible}{ClassicalLanglandsQuotients.lean:23}
+\entry{111}{C}{18.3}{Full.classification}{ClassicalLanglandsQuotients.lean:33}
+\entry{200}{S}{18.3}{Full.General.ClassicalInput.adjacent}{LocalGeneralClassification.lean:358}
+\entry{201}{S}{18.3}{Full.General.ClassicalInput.quotient}{LocalGeneralClassification.lean:345}
+\entry{202}{S}{18.3}{Full.General.ClassicalInput.support}{LocalGeneralClassification.lean:349}
+\entry{203}{S}{18.6}{Full.General.Factors.principal}{LocalGeneralClassification.lean:490}
+\entry{112}{C}{18.5}{Full.principal_duality}{DeterminantSteinberg.lean:28}
+\endgroup
+\typeout{ENDTOPIC-24 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{The correspondence and close fields}
+\hypertarget{topic25}{}\pdfbookmark[1]{25 Standard factors under induction}{p25}
+\kicker{TOPIC 25\hfill PAPER\quad 6, 18}\par\vspace{4pt}
+\pagename{Standard factors under induction}
+\typeout{TOPIC-25 PAGE \thepage}
+
+\topic{Variables, duality and multiplicities}
+Put $X=q^{-s}$. Entry 226 uses multisets $R$ of inverse roots. The normalization is
+\[
+ L(X)=\prod_{r\in R}(1-rX)^{-1},\qquad
+ 1-rq^{-1}X^{-1}=-\frac{r}{qX}\left(1-\frac{q}{r}X\right).
+\]
+Thus an inverse root $r$ for the contragredient contributes $q/r$ to the dual list in the variable $X$. The entries named \lean{datum}, \lean{standard_class} and \lean{standard_super_two} or \lean{standard_super_three} identify the concrete and class-level normalizations.
+\source{Godement--Jacquet \cite{GJ72}, Ch.~I, (3.1)--(3.2), Thm.~3.3, pp.~29--31. For transpose inverse see Jacquet--Piatetski-Shapiro--Shalika \cite{JPSS79}, \S6.2.6.}
+\topic{The subquotient statement}
+The gamma factor of a constituent is the product of those of the inducing factors. Its standard $L$-factor may lose factors. For irreducible induction there is equality of the standard products. The distinction explains why the argument keeps both lists of roots through the reducible cases before concluding equality of epsilon factors. Repeated factors must be counted even at a shared root.
+\source{Droschl \cite{Dro26}, Lems.~2.10.4 and 5.3.1, specialized to complex coefficients and the split group. See Proposition~18.6 for the normalization of the product.}
+\topic{The parabolics in the code}
+The subscripts $11$, $111$, $12$ and $21$ are the ordered block sizes of the Levi. The flag input places a Steinberg twist among the subquotients of the corresponding principal series. The factors of the constituent are then calculated in the paper.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{15.5}\selectfont
+\entry{106}{C}{18.6}{Full.IrrClass.standardEpsilon}{ClassicalLanglandsQuotients.lean:28}
+\entry{107}{C}{18.6}{Full.IrrClass.standardL}{ClassicalLanglandsQuotients.lean:26}
+\entry{224}{C}{6.4}{Full.LocalStandard.datum}{LocalStandardCartan.lean:28}
+\entry{225}{C}{18.6}{Full.LocalStandard.datum_iso}{LocalStandardCartan.lean:32}
+\entry{226}{C}{18.6}{Full.LocalStandard.dual_roots}{LocalStandardInduction.lean:106}
+\entry{228}{C}{18.6}{Full.LocalStandard.induction111}{LocalStandardInduction.lean:82}
+\entry{229}{C}{18.6}{Full.LocalStandard.induction12}{LocalStandardInduction.lean:74}
+\entry{230}{C}{18.6}{Full.LocalStandard.induction21}{LocalStandardInduction.lean:65}
+\entry{239}{C}{18.6}{Full.LocalStandard.standard_class}{LocalStandardInduction.lean:33}
+\entry{240}{C}{18.6}{Full.LocalStandard.standard_super_three}{LocalStandardInduction.lean:44}
+\entry{241}{C}{18.6}{Full.LocalStandard.standard_super_two}{LocalStandardInduction.lean:40}
+\entry{243}{C}{18.6}{Full.LocalStandard.transpose_inverse}{LocalStandardInduction.lean:101}
+\entry{220}{S}{18.6}{Full.LocalStandard.Two.induction11}{LocalStandardTwo.lean:73}
+\entry{227}{C}{18.6}{Full.LocalStandard.flags_induction}{LocalStandardBlocks.lean:35}
+\endgroup
+\typeout{ENDTOPIC-25 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{The correspondence and close fields}
+\hypertarget{topic26}{}\pdfbookmark[1]{26 Segments in ranks two and three}{p26}
+\kicker{TOPIC 26\hfill PAPER\quad 18}\par\vspace{4pt}
+\pagename{Segments in ranks two and three}
+\typeout{TOPIC-26 PAGE \thepage}
+
+\topic{Locating a reducible product}
+Two linked singleton characters differ by one power of the norm. In the ordered rank-two induction the character quotient is then a twist of the determinant. For three characters, reducibility detects a linked pair. One may commute an unlinked adjacent pair to bring the linked characters together and project in stages. The two projections in entry 237 correspond to the two standard maximal parabolics.
+\source{Zelevinsky \cite{Zel80}, \S1 on induction, \S3 on segments and Thm.~4.2 on unlinked products, with Thm.~9.7(a) for the dual convention. For the ordered quotient use \cite{Kon03}, Cor.~3.2 and Thm.~3.5.}
+\topic{A segment of length two and a character}
+A supercuspidal representation of $\GL_2(F)$ and a character of $F^\times$ have distinct cuspidal lines. In contrast, for the length-two segment centred at $\omega$, a further singleton $\tau$ can extend it precisely at the two endpoints
+\[
+                  \tau=\omega|\cdot|^{3/2}
+             \quad\text{or}\quad
+                  \tau=\omega|\cdot|^{-3/2}.
+\]
+The reducible calculation therefore isolates the exceptional exponents $\pm3/2$. The pole at one endpoint requires the matrix coefficient on the following page.
+\source{\cite{Zel80}, Thms.~4.2 and 9.7(a).}
+\topic{The Steinberg representation}
+The untwisted Steinberg representation is irreducible and square integrable modulo the centre. The latter assertion applies to the square of the absolute value of a coefficient on a measurable fundamental domain. The distinction from integrability on the whole group matters in the estimate.
+\source{\cite{Zel80}, \S3 and \S9, especially Thm.~9.3 and Thm.~9.7.}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{221}{S}{18.6}{Full.LocalStandard.Two.linked_pair}{LocalStandardTwo.lean:81}
+\entry{223}{C}{18.6}{Full.LocalStandard.commute_last}{LocalStandardBorel.lean:85}
+\entry{232}{C}{18.6}{Full.LocalStandard.linked_segment}{LocalStandardBorel.lean:95}
+\entry{233}{C}{18.6}{Full.LocalStandard.linked_singletons}{LocalStandardBorel.lean:79}
+\entry{237}{C}{18.6}{Full.LocalStandard.segment_projection}{LocalStandardBorel.lean:91}
+\entry{244}{C}{18.6}{Full.LocalStandard.unlinked_super}{LocalStandardInduction.lean:91}
+\entry{242}{C}{18.6}{Full.LocalStandard.steinberg_irreducible}{LocalStandardCartan.lean:270}
+\entry{238}{C}{18.6}{Full.LocalStandard.square_integrable_mod_center}{LocalStandardCartan.lean:114}
+\endgroup
+\typeout{ENDTOPIC-26 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{The correspondence and close fields}
+\hypertarget{topic27}{}\pdfbookmark[1]{27 The Jacquet pairing and the pole test}{p27}
+\kicker{TOPIC 27\hfill PAPER\quad 18}\par\vspace{4pt}
+\pagename{The Jacquet pairing and the pole test}
+\typeout{TOPIC-27 PAGE \thepage}
+
+\topic{Which Jacquet action occurs?}
+Write $P$ for the parabolic of type $(2,1)$ and $a_t=\operatorname{diag}(I_2,t)$. Dualizing the quotient of normalized induction, applying Frobenius reciprocity and using opposite Jacquet duality puts the inducing representation in $r_{\overline P}(\Pi_+)$. Passing to the unnormalized module multiplies the action by $\delta_{\overline P}^{1/2}(a_t)=|t|$. In the exceptional quotient the action is therefore $|t|^{-1}|t|=1$.
+\source{Waldspurger \cite{Wal03}, p.~237 on the field, \S I.3, p.~243, on induction and reciprocity, and Cor.~I.4.2, p.~245, on duality.}
+\topic{Casselman's asymptotic formula}
+Pair a nonzero Jacquet vector with a vector on the opposite side, scaling the pairing to one. Along powers of a contracting element the matrix coefficient of lifts agrees exactly with the Jacquet pairing, including the modulus factor in the normalized convention. Averaging the first lift over units gives a common threshold $N$ and
+\[
+              f(a_{\varpi^k u})=1
+        \qquad(k\ge N,\ u\in\mathcal O_F^\times).
+\]
+The equality on the entire tail is what allows the integral to detect the pole.
+\source{Waldspurger \cite{Wal03}, Thm.~I.4.1, p.~245. In Lean see 222 for the pairing and 234 for the preceding embedding.}
+\topic{What the zeta integral detects}
+The test functions for 231 and 236 are a lattice and a rectangle in matrix coordinates. Their Laurent series belong to the fractional ideal generated by the standard factor. Entry 235 gives the obstruction from absolute convergence at a proposed pole. The explicit coefficient and the tail of the integral give the pole at $X=q^{-1}$ in the exceptional case.
+\source{Godement--Jacquet \cite{GJ72}, Ch.~I, Thm.~3.3(1),(2),(4), pp.~29--31. See the proof of Proposition~18.6, especially (18.7).}
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{234}{C}{18.6}{Full.LocalStandard.opposite_embedding}{LocalStandardPole.lean:35}
+\entry{222}{C}{18.6}{Full.LocalStandard.casselman_pairing}{LocalStandardPole.lean:45}
+\entry{231}{C}{18.6}{Full.LocalStandard.lattice_test}{LocalStandardBlocks.lean:44}
+\entry{236}{C}{18.6}{Full.LocalStandard.rectangle_test}{LocalStandardPole.lean:153}
+\entry{235}{C}{18.6}{Full.LocalStandard.pole_obstruction}{LocalStandardCartan.lean:258}
+\endgroup
+\typeout{ENDTOPIC-27 PAGE \thepage}
+
+\clearpage
+\renewcommand{\partnamehere}{The correspondence and close fields}
+\hypertarget{topic28}{}\pdfbookmark[1]{28 Truncated rings and the close-fields comparison}{p28}
+\kicker{TOPIC 28\hfill PAPER\quad 13, 16, A}\par\vspace{4pt}
+\pagename{Truncated rings and the close-fields comparison}
+\typeout{TOPIC-28 PAGE \thepage}
+
+\topic{What the precision permits}
+In mixed characteristic with residue characteristic three, set $e=v_F(3)$. Teichm\"uller representatives are multiplicative and additive modulo the ideal generated by $3$. If $0<N\le e$, the truncated ring has characteristic three. A choice of uniformizer identifies it with
+\[
+             \mathcal O_F/\mathfrak p_F^N\simeq k[T]/(T^N),
+             \qquad \varpi\longmapsto T .
+\]
+Entry 165 specifies the error in addition. Entry 166 uses the power-series quotient and preserves the chosen uniformizer. These statements explain why the same truncated matrices and their products can be used on both sides.
+\source{Serre \cite{Ser79}, Ch.~II, \S4, Props.~5 and 8, and \S5, Thm.~4.}
+\topic{The quotient of the Weil group}
+An isomorphism of truncated data induces a comparison of the quotients by the prescribed upper ramification groups, up to inner automorphism. The comparison respects the unramified quotient and the reciprocity maps at the indicated precision. The Lean input uses a subgroup of the product of the Weil groups to record the common quotient. It gives transfer in both directions and equality of local constants for compatible additive characters of conductor $-1$ in the convention of the paper.
+\source{Deligne \cite{Del84}, \S1.3, p.~127, \S\S1.5.1--3, Thm.~2.8, p.~138, \S\S3.4.1 and 3.5, pp.~142--144, Prop.~3.6.1, pp.~145--147, Prop.~3.7.1 and Lem.~3.7.2, pp.~148--150.}
+\topic{The restriction in the appendix}
+The ring isomorphism alone determines a transported character only up to the chosen conductor bound. The appendix compares the twists within its stated bound. This explains the use of the same precision for the Galois graph and the regular type classes.
+
+\entryhead
+\begingroup\parskip=0pt\fontsize{9}{16.5}\selectfont
+\entry{022}{S}{A.1}{CloseFields.WeilTransport.deligne_quotient}{ManuscriptWeilTransport.lean:36}
+\entry{165}{C}{13.1}{teichmuller_add_error_mem_lattice_three}{Trusted.lean:32}
+\entry{166}{C}{13.1}{truncated_teichmuller_uniformizer_equiv_three}{Trusted.lean:69}
+\endgroup
+\typeout{ENDTOPIC-28 PAGE \thepage}
+\clearpage
+\renewcommand{\partnamehere}{References}
+\hypertarget{sources}{}\pdfbookmark[0]{References}{biblio}\label{startbib}
+\pagename{References}
+{\small\color{slate}Bracketed numbers in this guide refer to the list below. The numbers at the end of each reference link back to the topics that cite it.}\par\medskip
+\begingroup\renewcommand{\section}[2]{}\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt plus 1pt minus 1pt}
+\setlength{\parsep}{0pt}\interlinepenalty=10000
+\bibitem{AS10} A. Abbes and T. Saito, \emph{Local Fourier transform and epsilon factors}, Compositio Mathematica 146 (2010), no.~6, 1507--1551.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{13}{13}, \jumpto{15}{15}, \jumpto{21}{21}, \jumpto{22}{22}}
+\bibitem{AOPS10} A.-M. Aubert, U. Onn, A. Prasad and A. Stasinski, \emph{On cuspidal representations of general linear groups over discrete valuation rings}, Israel Journal of Mathematics 175 (2010), 391--420.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{12}{12}}
+\bibitem{Berk} V. G. Berkovich, \emph{Vanishing cycles for formal schemes. II}, Inventiones Mathematicae 125 (1996), 367--390.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{22}{22}}
+\bibitem{BZ} I. N. Bernstein and A. V. Zelevinsky, \emph{Induced representations of reductive $p$-adic groups. I}, Annales scientifiques de l'\'Ecole Normale Sup\'erieure (4) 10 (1977), 441--472.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{23}{23}, \jumpto{24}{24}}
+\bibitem{Bhatt} B. Bhatt, \emph{Algebraization and Tannaka duality}, Cambridge Journal of Mathematics 4 (2016), 403--461.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{17}{17}}
+\bibitem{BC} A. Bouthier and K. \v{C}esnavi\v{c}ius, \emph{Torsors on loop groups and the Hitchin fibration}, Annales scientifiques de l'\'Ecole Normale Sup\'erieure (4) 55 (2022), 791--864.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{18}{18}}
+\bibitem{Bus14} C. J. Bushnell, \emph{Effective local Langlands correspondence}, in \emph{Automorphic Forms and Galois Representations}, Vol.~1, F. Diamond, P. L. Kassaei, and M. Kim (eds.), London Mathematical Society Lecture Note Series 414, Cambridge University Press, 2014, 102--134.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{08}{08}, \jumpto{09}{09}}
+\bibitem{BH96} C. J. Bushnell and G. Henniart, \emph{Local tame lifting for $\GL(N)$. I: simple characters}, Publications Math\'ematiques de l'IH\'ES 83 (1996), 105--233.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{07}{07}}
+\bibitem{BH99} C. J. Bushnell and G. Henniart, \emph{Local tame lifting for $\GL(n)$ II. Wildly ramified supercuspidals}, Ast\'erisque 254 (1999).\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{06}{06}, \jumpto{08}{08}}
+\bibitem{BH05I} C. J. Bushnell and G. Henniart, \emph{The essentially tame local Langlands correspondence, I}, Journal of the American Mathematical Society 18 (2005), no.~3, 685--710.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{07}{07}, \jumpto{12}{12}}
+\bibitem{BH06} C. J. Bushnell and G. Henniart, \emph{The local Langlands conjecture for $\GL(2)$}, Grundlehren der mathematischen Wissenschaften 335, Springer, 2006.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{02}{02}, \jumpto{03}{03}, \jumpto{23}{23}}
+\bibitem{BH14} C. J. Bushnell and G. Henniart, \emph{Langlands parameters for epipelagic representations of $\GL_n$}, Mathematische Annalen 358 (2014), 433--463.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{09}{09}, \jumpto{11}{11}}
+\bibitem{BH19Char} C. J. Bushnell and G. Henniart, \emph{Explicit local Jacquet--Langlands correspondence: the non-dyadic wild case}, in \emph{Representations of Reductive Groups}, Proceedings of Symposia in Pure Mathematics 101, American Mathematical Society, 2019, 45--72.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{10}{10}}
+\bibitem{BH19Car} C. J. Bushnell and G. Henniart, \emph{Local Langlands correspondence and ramification for Carayol representations}, Compositio Mathematica 155 (2019), no.~10, 1959--2038.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{10}{10}}
+\bibitem{BK93} C. J. Bushnell and P. C. Kutzko, \emph{The admissible dual of $\GL(N)$ via compact open subgroups}, Annals of Mathematics Studies 129, Princeton University Press, 1993.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{07}{07}, \jumpto{08}{08}, \jumpto{09}{09}, \jumpto{10}{10}}
+\bibitem{Ces16} K. \v{C}esnavi\v{c}ius, \emph{Local factors valued in normal domains}, International Journal of Number Theory 12 (2016), no.~1, 249--272.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{03}{03}}
+\bibitem{CB} W. Crawley-Boevey, \emph{Decomposition of pointwise finite-dimensional persistence modules}, Journal of Algebra and Its Applications 14 (2015), no.~5, 1550066.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{24}{24}}
+\bibitem{Del73} P. Deligne, \emph{Les constantes des \'equations fonctionnelles des fonctions $L$}, in \emph{Modular Functions of One Variable II}, Lecture Notes in Mathematics 349, Springer, 1973, 501--597.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{03}{03}, \jumpto{04}{04}, \jumpto{16}{16}}
+\bibitem{Del74} P. Deligne, \emph{La conjecture de Weil. I}, Publications Math\'ematiques de l'IH\'ES 43 (1974), 273--307.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{15}{15}, \jumpto{21}{21}}
+\bibitem{SGA4h} P. Deligne, \emph{Cohomologie \'etale} (SGA $4\frac12$), Lecture Notes in Mathematics 569, Springer, 1977, \emph{Th\'eor\`emes de finitude en cohomologie $\ell$-adique}.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{18}{18}}
+\bibitem{Del84} P. Deligne, \emph{Les corps locaux de caract\'eristique $p$, limites de corps locaux de caract\'eristique $0$}, in \emph{Repr\'esentations des groupes r\'eductifs sur un corps local}, Travaux en Cours, Hermann, Paris, 1984, 119--157.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{28}{28}}
+\bibitem{DH81} P. Deligne and G. Henniart, \emph{Sur la variation, par torsion, des constantes locales d'\'equations fonctionnelles de fonctions $L$}, Inventiones Mathematicae 64 (1981), 89--118.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{02}{02}, \jumpto{05}{05}, \jumpto{06}{06}}
+\bibitem{Dro26} J. Droschl, \emph{On modular representations of inner forms of $\mathrm{GL}_n$ over a local non-archimedean field}, Selecta Mathematica, New Series 32 (2026), article 58, 80 pp.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{25}{25}}
+\bibitem{GJ72} R. Godement and H. Jacquet, \emph{Zeta functions of simple algebras}, Lecture Notes in Mathematics 260, Springer, 1972.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{11}{11}, \jumpto{25}{25}, \jumpto{27}{27}}
+\bibitem{Hen83} G. Henniart, \emph{La conjecture de Langlands locale pour $\GL(3)$}, M\'emoires de la Soci\'et\'e Math\'ematique de France, nouvelle s\'erie, 11--12 (1983), 1--186.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{03}{03}, \jumpto{11}{11}, \jumpto{24}{24}}
+\bibitem{Hen84} G. Henniart, \emph{Galois $\varepsilon$-factors modulo roots of unity}, Inventiones Mathematicae 78 (1984), 117--126.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{06}{06}}
+\bibitem{JPSS79} H. Jacquet, I. I. Piatetski-Shapiro and J. A. Shalika, \emph{Automorphic forms on $\GL(3)$. I}, Annals of Mathematics (2) 109 (1979), no.~1, 169--212.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{11}{11}, \jumpto{25}{25}}
+\bibitem{Koch80} H. Koch, \emph{On the local Langlands conjecture for central division algebras of index $p$}, Inventiones Mathematicae 62 (1980), 243--268.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{23}{23}}
+\bibitem{Kondo63} T. Kondo, \emph{On Gaussian sums attached to the general linear groups over finite fields}, Journal of the Mathematical Society of Japan 15 (1963), no.~3, 244--255.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{12}{12}}
+\bibitem{Kon03} T. Konno, \emph{A note on the Langlands classification and irreducibility of induced representations of $p$-adic groups}, Kyushu Journal of Mathematics 57 (2003), no.~2, 383--409.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{24}{24}, \jumpto{26}{26}}
+\bibitem{Langlands} R.~P.~Langlands, \emph{On the Functional Equation of the Artin $L$-functions}, unpublished notes, 1970. IAS electronic edition.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{01}{01}, \jumpto{03}{03}, \jumpto{04}{04}, \jumpto{16}{16}}
+\bibitem{Lau81} G. Laumon, \emph{Semi-continuit\'e du conducteur de Swan (d'apr\`es P. Deligne)}, Ast\'erisque 82--83 (1981), 173--219.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{19}{19}}
+\bibitem{Lau87} G. Laumon, \emph{Transformation de Fourier, constantes d'\'equations fonctionnelles et conjecture de Weil}, Publications Math\'ematiques de l'IH\'ES 65 (1987), 131--210.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{14}{14}, \jumpto{15}{15}, \jumpto{16}{16}, \jumpto{19}{19}, \jumpto{21}{21}, \jumpto{22}{22}}
+\bibitem{LN} R. Lidl and H. Niederreiter, \emph{Finite Fields}, 2nd ed., Encyclopedia of Mathematics and its Applications 20, Cambridge University Press, 1997.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{06}{06}}
+\bibitem{MP} A. Moy and G. Prasad, \emph{Jacquet functors and unrefined minimal $K$-types}, Commentarii Mathematici Helvetici 71 (1996), 98--121.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{09}{09}}
+\bibitem{Pra94} D. Prasad, \emph{On an extension of a theorem of Tunnell}, Compositio Mathematica 94 (1994), no.~1, 19--28.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{04}{04}}
+\bibitem{SerLin} J.-P. Serre, \emph{Linear Representations of Finite Groups}, trans. L. L. Scott, Graduate Texts in Mathematics 42, Springer, 1977.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{04}{04}}
+\bibitem{Ser79} J.-P. Serre, \emph{Local fields}, translated by M. J. Greenberg, Graduate Texts in Mathematics 67, Springer, 1979.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{02}{02}, \jumpto{04}{04}, \jumpto{13}{13}, \jumpto{16}{16}, \jumpto{28}{28}}
+\bibitem{SerWitt} J.-P. Serre, \emph{L'invariant de Witt de la forme $\Tr(x^2)$}, Commentarii Mathematici Helvetici 59 (1984), 651--676.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{04}{04}}
+\bibitem{SGA1} SGA 1, \emph{Rev\^etements \'etales et groupe fondamental}, Lecture Notes in Mathematics 224, Springer, 1971, Expos\'es V and X.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{17}{17}, \jumpto{18}{18}}
+\bibitem{SGA4III} SGA 4, \emph{Th\'eorie des topos et cohomologie \'etale des sch\'emas}, tome 3, Lecture Notes in Mathematics 305, Springer, 1973, Expos\'es XVII and XVIII.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{14}{14}, \jumpto{15}{15}, \jumpto{16}{16}, \jumpto{20}{20}, \jumpto{21}{21}, \jumpto{22}{22}}
+\bibitem{SGA7I} SGA 7, \emph{Groupes de monodromie en g\'eom\'etrie alg\'ebrique}, I, Lecture Notes in Mathematics 288, Springer, 1972, Expos\'e I.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{14}{14}}
+\bibitem{SGA7} SGA 7, \emph{Groupes de monodromie en g\'eom\'etrie alg\'ebrique}, II, Lecture Notes in Mathematics 340, Springer, 1973, Expos\'e XIII.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{14}{14}, \jumpto{16}{16}, \jumpto{21}{21}, \jumpto{22}{22}}
+\bibitem{Stacks} The Stacks Project Authors, \emph{The Stacks Project}, \url{https://stacks.math.columbia.edu}. Tags in the text identify the individual statements.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{02}{02}, \jumpto{17}{17}, \jumpto{18}{18}, \jumpto{20}{20}}
+\bibitem{Stein} R. Steinberg, \emph{The representations of $\GL(3,q)$, $\GL(4,q)$, $\mathrm{PGL}(3,q)$, and $\mathrm{PGL}(4,q)$}, Canadian Journal of Mathematics 3 (1951), 225--235.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{12}{12}}
+\bibitem{Tak23} D. Takeuchi, \emph{On continuity of local epsilon factors of $\ell$-adic sheaves}, International Mathematics Research Notices 2023, no.~17, 14610--14666.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{19}{19}}
+\bibitem{Tate} J. Tate, \emph{Number theoretic background}, in \emph{Automorphic Forms, Representations and $L$-Functions}, Proc. Sympos. Pure Math. 33, part 2, American Mathematical Society, 1979, 3--26.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{01}{01}, \jumpto{02}{02}, \jumpto{03}{03}, \jumpto{24}{24}}
+\bibitem{UedaFML} F.~Ueda, \emph{A Local Proof of Langlands's First Main Lemma for Local Epsilon Factors over Nonarchimedean Local Fields}, 2026.
+\href{https://arxiv.org/abs/2610.10583}{arXiv:2610.10583}.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{03}{03}}
+\bibitem{UedaSML} F.~Ueda, \emph{A Local Proof of Langlands's Second Main Lemma for Local Epsilon Factors over Nonarchimedean Local Fields}, 2026.
+\href{https://arxiv.org/abs/2609.13960}{arXiv:2609.13960}.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{03}{03}}
+\bibitem{Wal03} J.-L. Waldspurger, \emph{La formule de Plancherel pour les groupes $p$-adiques. D'apr\`es Harish-Chandra}, Journal of the Institute of Mathematics of Jussieu 2 (2003), no.~2, 235--333.\enspace{\sffamily\footnotesize\textcolor{slate}{Topic}~\jumpto{27}{27}}
+\bibitem{Zel80} A. V. Zelevinsky, \emph{Induced representations of reductive $p$-adic groups. II. On irreducible representations of $\GL(n)$}, Annales scientifiques de l'\'Ecole Normale Sup\'erieure (4) 13 (1980), no.~2, 165--210.\enspace{\sffamily\footnotesize\textcolor{slate}{Topics}~\jumpto{24}{24}, \jumpto{26}{26}}
+\end{thebibliography}
+\endgroup
+\end{document}
